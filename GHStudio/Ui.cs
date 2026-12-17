@@ -202,6 +202,19 @@ namespace GHStudio
             catch { return null; }
         }
 
+        public static BitmapImage LoadImage(byte[] data, int decodeWidth = 0)
+        {
+            if (data == null) return null;
+            var bi = new BitmapImage();
+            bi.BeginInit();
+            bi.CacheOption = BitmapCacheOption.OnLoad;
+            if (decodeWidth > 0) bi.DecodePixelWidth = decodeWidth;
+            bi.StreamSource = new MemoryStream(data);
+            bi.EndInit();
+            bi.Freeze();
+            return bi;
+        }
+
         public static BitmapImage LoadUrl(string url, int decodeWidth = 0)
         {
             try

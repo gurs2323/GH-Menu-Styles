@@ -240,6 +240,8 @@ namespace GHMenuStyles
         public float Spacing = 0f;
         public bool Italic = false;
         public float LineSpacing = -20f;
+        /// <summary>Draw the text above instead of the placeholder card (a logo image still wins).</summary>
+        public bool UseText = false;
     }
 
     /// <summary>GHLarp HUD parts (the "hud" switches in ghlarp/config.json). null = leave that switch alone.</summary>
@@ -256,6 +258,14 @@ namespace GHMenuStyles
 
     public class StyleDef
     {
+        /// <summary>The "... LOGO" card shown for a built-in style until someone adds their own logo image. null = none.</summary>
+        public static byte[] PlaceholderLogo(string id)
+        {
+            using var st = typeof(StyleDef).Assembly.GetManifestResourceStream($"logo.{id}.png");
+            if (st == null) return null;
+            using var ms = new System.IO.MemoryStream(); st.CopyTo(ms); return ms.ToArray();
+        }
+
         public string Id = "";
         public string Name = "";
         public string Era = "";

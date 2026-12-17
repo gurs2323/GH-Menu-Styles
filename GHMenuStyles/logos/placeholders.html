@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8">
+<!-- Placeholder logos, shown until someone adds their own. make-placeholders.ps1 turns each one into a PNG.
+     Open placeholders.html?gh3 (or another style id) in a browser to see one. -->
+<style>html,body{margin:0;background:transparent;overflow:hidden}svg{display:block}text{font-family:Bahnschrift,'Segoe UI',Arial,sans-serif;text-anchor:middle}</style>
+<body><script>{
+const names = {
+  gh1: ['GUITAR HERO', '#FF8A2A'], gh2: ['GUITAR HERO 2', '#FF5AA0'], gh3: ['GUITAR HERO 3', '#E9B040'], ghwt: ['GUITAR HERO|WORLD TOUR', '#7CC8FF'],
+  gh5: ['GUITAR HERO 5', '#C6FF3A'], ghwor: ['GUITAR HERO|WARRIORS OF ROCK', '#FF7A20'], ghlive: ['GUITAR HERO LIVE', '#7FE0EA'],
+  rb1: ['ROCK BAND', '#FF5A90'], rb2: ['ROCK BAND 2', '#9EC4FF'], rb3: ['ROCK BAND 3', '#40F0D0'], rb4: ['ROCK BAND 4', '#F0B850'] };
+const [name, c] = names[location.search.slice(1)] || names.gh3, W = 960, H = 420, lines = [...name.split('|'), 'LOGO'];
+const size = lines.length > 2 ? 78 : 98, top = 150 + (lines.length > 2 ? 4 : 30), step = size * 1.02;
+// each line is set as large as fits the card
+const m = document.createElement('canvas').getContext('2d'), fit = t => { m.font = `700 ${size}px Bahnschrift`; return Math.min(size, size * 780 / m.measureText(t).width); };
+document.body.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+  <rect x="8" y="8" width="${W - 16}" height="${H - 16}" rx="26" fill="#08080c" fill-opacity=".72" stroke="${c}" stroke-width="7" stroke-dasharray="30 18" stroke-linecap="round"/>
+  <g transform="translate(${W / 2 - 37} 34)" fill="none" stroke="${c}" stroke-width="6" stroke-linejoin="round"><rect width="74" height="54" rx="8"/><circle cx="22" cy="18" r="6" fill="${c}" stroke="none"/><path d="M5 48L28 29L41 39L55 23L70 41" stroke-linecap="round"/></g>
+  ${lines.map((t, i) => `<text x="${W / 2}" y="${top + i * step + size * .18}" font-size="${fit(t).toFixed(1)}" font-weight="700" fill="${i === lines.length - 1 ? c : '#ffffff'}">${t}</text>`).join('')}
+  <text x="${W / 2}" y="${H - 38}" font-size="34" fill="#d8d8de">Add your own in Studio, on the Styles page</text></svg>`;
+}</script>

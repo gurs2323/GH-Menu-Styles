@@ -81,7 +81,7 @@ namespace GHStudio
             _list.Items.Clear();
             foreach (var d in _docs)
             {
-                var logo = new Image { Source = Ui.LoadImage(d.LogoPath, 160), Width = 80, Height = 40, Stretch = Stretch.Uniform, Margin = new Thickness(0, 0, 10, 0) };
+                var logo = new Image { Source = LogoImage(d, 160), Width = 80, Height = 40, Stretch = Stretch.Uniform, Margin = new Thickness(0, 0, 10, 0) };
                 var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
                 text.Children.Add(new TextBlock { Text = d.Name + (d.Id == active ? "   ●" : ""), FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, Width = 160 });
                 text.Children.Add(new TextBlock { Text = d.Id + (d.Id == active ? " · in use" : ""), Style = Ui.St("DimText") });
@@ -150,7 +150,7 @@ namespace GHStudio
         void RefreshListItem()
         {
             var item = _list.Items.Cast<ListBoxItem>().FirstOrDefault(i => i.Tag == _cur);
-            if (item?.Content is StackPanel p && p.Children[0] is Image img) img.Source = Ui.LoadImage(_cur.LogoPath, 160);
+            if (item?.Content is StackPanel p && p.Children[0] is Image img) img.Source = LogoImage(_cur, 160);
         }
 
         // ---- the form ----------------------------------------------------------------------------------------
@@ -168,14 +168,14 @@ namespace GHStudio
 
             // logo
             A(Ui.H2("Logo"));
-            var logoImg = new Image { Source = Ui.LoadImage(_cur.LogoPath, 600), MaxHeight = 120, MaxWidth = 380, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left };
+            var logoImg = new Image { Source = LogoImage(_cur, 600), MaxHeight = 120, MaxWidth = 380, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left };
             var logoBox = new Border { Background = new SolidColorBrush(Color.FromRgb(12, 12, 14)), Padding = new Thickness(10), CornerRadius = new CornerRadius(4), HorizontalAlignment = HorizontalAlignment.Left, MinWidth = 200, MinHeight = 60,
                 Child = logoImg.Source != null ? logoImg : (UIElement)Ui.Dim("No logo image: the game draws the text wordmark below.") };
             A(Ui.Row("Logo image", logoBox));
-            A(Ui.Row("", Ui.Hz(Ui.Btn("Replace image…", ReplaceLogo), Ui.Btn("Use text wordmark instead", RemoveLogo), Ui.Btn("Open style folder", () => System.Diagnostics.Process.Start("explorer.exe", _cur.Folder))),
+            A(Ui.Row("", Ui.Hz(Ui.Btn(File.Exists(_cur.LogoPath) ? "Replace logo…" : "Add your logo…", ReplaceLogo, primary: !File.Exists(_cur.LogoPath)), File.Exists(_cur.LogoPath) ? Ui.Btn("Remove logo", RemoveLogo) : Ui.Btn(UsesText(_cur) ? "Use the placeholder" : "Use text instead", ToggleText), Ui.Btn("Open style folder", () => System.Diagnostics.Process.Start("explorer.exe", _cur.Folder))),
                 "PNG with a transparent background works best. The old image is kept as a backup in the style folder."));
             var logo = _cur.Obj("Logo");
-            A(Ui.JsonText(logo, "Text", "Wordmark text", Dirty, "Used when there is no logo image. \\n starts a new line; TextMeshPro tags like <size=140%> work."));
+            A(Ui.JsonText(logo, "Text", "Wordmark text", Dirty, "Shown when you choose Use text instead. \\n starts a new line; TextMeshPro tags like <size=140%> work."));
             A(Ui.JsonColor(logo, "Top", "Wordmark top colour", Dirty));
             A(Ui.JsonColor(logo, "Bottom", "Wordmark bottom colour", Dirty));
             A(Ui.JsonColor(logo, "OutlineColor", "Wordmark outline", Dirty));
@@ -245,6 +245,21 @@ namespace GHStudio
             A(Ui.JsonList(list, "ArtistFonts", "Artist fonts", Dirty, "Font for artists and section titles, if different from the song titles."));
         }
 
+        static bool UsesText(StyleDoc d) => d.Obj("Logo")["UseText"]?.GetValue<bool>() ?? false;
+
+        /// <summary>What the game shows for this style: its own logo image, else the placeholder card. null = the text wordmark.</summary>
+        static System.Windows.Media.Imaging.BitmapImage LogoImage(StyleDoc d, int width)
+        {
+            var own = Ui.LoadImage(d.LogoPath, width);
+            return own ?? (UsesText(d) ? null : Ui.LoadImage(GHMenuStyles.StyleDef.PlaceholderLogo(d.Id), width));
+        }
+
+        void ToggleText()
+        {
+            _cur.Obj("Logo")["UseText"] = !UsesText(_cur);
+            Dirty(); BuildForm(); DrawPreview(); RefreshListItem(); UpdateBar();
+        }
+
         void ReplaceLogo()
         {
             var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Images|*.png;*.jpg;*.jpeg", Title = "Choose a logo image" };
@@ -266,7 +281,7 @@ namespace GHStudio
         void RemoveLogo()
         {
             if (!File.Exists(_cur.LogoPath)) return;
-            if (MessageBox.Show("Use the text wordmark instead of the logo image? The image is kept as a backup in the style folder.", "Logo", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
+            if (MessageBox.Show("Remove this logo image? It is kept as a backup in the style folder.", "Logo", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
             BackupLogo();
             File.Delete(_cur.LogoPath);
             TouchAndRefresh();
@@ -361,7 +376,7 @@ namespace GHStudio
 
             // logo
             UIElement logoEl;
-            var img = Ui.LoadImage(_cur.LogoPath, 400);
+            var img = LogoImage(_cur, 400);
             if (img != null) logoEl = new Image { Source = img, Stretch = Stretch.Uniform, MaxHeight = 120 };
             else
             {

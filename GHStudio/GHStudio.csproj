@@ -35,6 +35,7 @@
     <Compile Include="..\SongVideos\AudioSync.cs" Link="AudioSync.cs" />
     <!-- the mod's style definitions and built-in defaults (Unity-only parts are left out with STUDIO) -->
     <Compile Include="..\GHMenuStyles\StyleDef.cs" Link="StyleDef.cs" />
+    <EmbeddedResource Include="..\GHMenuStyles\logos\*.png" LogicalName="logo.%(Filename).png" />
   </ItemGroup>
 
   <!-- After building, copy the app next to the game (not into BepInEx/plugins, which BepInEx scans) -->

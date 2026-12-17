@@ -7,7 +7,9 @@ It comes in two parts, in one download:
 - **The mod** restyles Clone Hero's menus and song list after Guitar Hero III, Guitar Hero Live and Rock Band 4. Switch styles while you play.
 - **Studio** is a Windows app that installs the mod, finds songs and music videos, and makes new songs.
 
-![The Styles page in Studio](docs/images/styles.png)
+| Guitar Hero III | Guitar Hero Live | Rock Band 4 |
+|---|---|---|
+| ![Guitar Hero III song list](docs/images/songs-gh3.jpg) | ![Guitar Hero Live song list](docs/images/songs-ghlive.jpg) | ![Rock Band 4 song list](docs/images/songs-rb4.jpg) |
 
 ## Get started
 
@@ -16,7 +18,7 @@ You need Windows 10 or 11 (64-bit) and Clone Hero. The mod is made for Clone Her
 1. Download **GH Menu Styles Studio.exe** from the [Releases page](../../releases/latest). Put it anywhere you like.
 2. Open it. Windows may say it protected your PC, because the app isn't signed. Choose **More info**, then **Run anyway**.
 3. Click **Set everything up**. If Studio can't find Clone Hero, pick its folder first.
-4. Click **Start Clone Hero**. The first start takes a few minutes and may look frozen. Let it finish.
+4. Click **Start Clone Hero**. The first start can take a few minutes: a text window shows the progress, and the game may look frozen. Let it finish. The text window won't come back after that.
 5. Press **F6** or **F7** in the game to switch styles.
 
 ![The Setup page](docs/images/setup.png)
@@ -29,7 +31,26 @@ Setup downloads about 170 MB: the mod loader (BepInEx) and the music and video t
 
 Press **F6** and **F7** in Clone Hero to go through the styles. Your choice is remembered.
 
-To change a style, open **Styles** in Studio, pick one, edit its colours, fonts or logo, and click **Save**. If the game is open, it updates right away. Eight more styles are included: to see them all, empty the **Shown Styles** box in **Mod settings**.
+![The style picker](docs/images/picker.jpg)
+
+The main menu changes too:
+
+| Guitar Hero III | Guitar Hero Live | Rock Band 4 |
+|---|---|---|
+| ![Guitar Hero III main menu](docs/images/menu-gh3.jpg) | ![Guitar Hero Live main menu](docs/images/menu-ghlive.jpg) | ![Rock Band 4 main menu](docs/images/menu-rb4.jpg) |
+
+To change a style, open **Styles** in Studio, pick one, edit its colours or fonts, and click **Save**. If the game is open, it updates right away. Eight more styles are included: to see them all, empty the **Shown Styles** box in **Mod settings**.
+
+![The Styles page in Studio](docs/images/styles.png)
+
+### Use your own logo
+
+The cards that say "Guitar Hero 3 Logo" and so on are placeholders. To put your own picture there:
+
+1. Open **Styles** in Studio and pick a style.
+2. Click **Add your logo…** and choose a picture. A PNG with a see-through background looks best.
+
+It appears right away, even if the game is open. **Remove logo** brings the placeholder back. If you'd rather have plain lettering, click **Use text instead**, then **Save**.
 
 ### Get songs
 
@@ -88,7 +109,7 @@ Close Clone Hero and delete the `BepInEx` and `dotnet` folders, `winhttp.dll`, `
 ## Good to know
 
 - This is a fan project. It isn't made or approved by the makers of Clone Hero, Guitar Hero or Rock Band, and those names belong to their owners.
-- The styles are original look-alikes drawn by the mod. No logos, artwork or fonts from those games are included.
+- The styles are original look-alikes drawn by the mod. No logos, artwork or fonts from those games are included, which is why the logos are placeholders.
 - Spotify and Apple Music links only supply a song's details. Only download music and videos you have the right to use.
 
 ## For developers

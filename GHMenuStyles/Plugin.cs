@@ -31,6 +31,14 @@ namespace GHMenuStyles
             L = Log;
             _cfg = Config;
             ConfigPath = Config.ConfigFilePath;
+            // Studio leaves this note when it installs the mod loader: the loader's text window is only useful
+            // on the long first start (it shows the progress), so it is turned off for the next ones.
+            try
+            {
+                var note = System.IO.Path.Combine(BepInEx.Paths.ConfigPath, "ghstudio-hide-console");
+                if (System.IO.File.Exists(note)) { ConsoleManager.ConfigConsoleEnabled.Value = false; System.IO.File.Delete(note); }
+            }
+            catch (System.Exception e) { L.LogWarning($"Couldn't turn the text window off: {e.Message}"); }
             Style = Config.Bind("General", "Style", "gh3",
                 "Active menu style id (a folder name under BepInEx/plugins/GHMenuStyles/Styles), or 'off' for stock Clone Hero. " +
                 "Built-in: gh1, gh2, gh3, ghwt, gh5, ghwor, ghlive, rb1, rb2, rb3, rb4. You can also cycle in-game with the hotkeys below.");

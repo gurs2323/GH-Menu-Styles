@@ -69,6 +69,7 @@ namespace GHMenuStyles
 
         [HideFromIl2Cpp]void ReloadStyles()
         {
+            _logoTex.Clear(); _pickLogos.Clear();   // a logo may have been added or changed
             try { _styles = StyleDef.LoadAll(Plugin.StylesDir, Plugin.L.LogWarning); }
             catch (Exception e) { Plugin.L.LogError($"Loading styles failed: {e}"); _styles = new(); }
             // only the styles we support, in the order given (ShownStyles in the cfg)
@@ -167,12 +168,17 @@ namespace GHMenuStyles
                 if (File.Exists(trigger)) { File.Delete(trigger); DumpScreen(); }
 
                 var path = Plugin.ConfigPath;
-                var stamp = File.Exists(path) ? File.GetLastWriteTimeUtc(path) : default;
-                foreach (var f in Directory.EnumerateFiles(Plugin.StylesDir, "style.json", SearchOption.AllDirectories))
+                DateTime Newest()
                 {
-                    var t = File.GetLastWriteTimeUtc(f);
-                    if (t > stamp) stamp = t;
+                    var at = File.Exists(path) ? File.GetLastWriteTimeUtc(path) : default;
+                    foreach (var f in Directory.EnumerateFiles(Plugin.StylesDir, "style.json", SearchOption.AllDirectories))
+                    {
+                        var t = File.GetLastWriteTimeUtc(f);
+                        if (t > at) at = t;
+                    }
+                    return at;
                 }
+                var stamp = Newest();
                 if (_configStamp == default) { _configStamp = stamp; return; }
                 if (stamp == _configStamp) return;
                 _configStamp = stamp;
@@ -181,7 +187,7 @@ namespace GHMenuStyles
                 ReloadStyles();
                 _bgCache.Clear();
                 Select(Plugin.Style.Value, announce: true);
-                _configStamp = File.GetLastWriteTimeUtc(path); // Select() re-saves the cfg
+                _configStamp = Newest(); // Select() may re-save the cfg; a style file can be newer than it
             }
             catch (Exception e) { Plugin.L.LogWarning($"Config reload failed: {e.Message}"); }
         }
@@ -501,11 +507,14 @@ namespace GHMenuStyles
 
         // ---- structure dump (for styling new screens) ----------------------------
         readonly HashSet<string> _dumped = new();
+        // only for working on the mod: make an empty file BepInEx/GHMenuStyles-dump-menus to turn it on
+        static readonly bool DumpMenus = File.Exists(Path.Combine(BepInEx.Paths.BepInExRootPath, "GHMenuStyles-dump-menus"));
 
         /// <summary>Writes BepInEx/GHMenuStyles-dump-&lt;menu&gt;.txt the first time each menu is seen open.</summary>
         [HideFromIl2Cpp]
         void DumpOnce(BaseMenu menu)
         {
+            if (!DumpMenus) return;
             var key = menu.GetIl2CppType().Name + "-" + menu.name;
             if (!_dumped.Add(key)) return;
             try
@@ -1214,6 +1223,18 @@ namespace GHMenuStyles
         }
 
         [HideFromIl2Cpp]
+        static Texture2D Placeholder(StyleDef s)
+        {
+            if (s.Logo?.UseText == true) return null;
+            var png = StyleDef.PlaceholderLogo(s.Id);
+            if (png == null) return null;
+            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            if (!ImageConversion.LoadImage(tex, png, false)) return null;
+            tex.hideFlags = HideFlags.DontUnloadUnusedAsset;
+            return tex;
+        }
+
+        [HideFromIl2Cpp]
         void ConfigureLogo(StyleDef s)
         {
             var ld = s.Logo ?? new LogoDef { Text = s.Name };
@@ -1237,6 +1258,7 @@ namespace GHMenuStyles
                     }
                     catch (Exception e) { Plugin.L.LogWarning($"Couldn't load {path}: {e.Message}"); tex = null; }
                 }
+                if (tex == null) tex = Placeholder(s);
                 _logoTex[s.Id] = tex;
             }
             _logoImage.gameObject.SetActive(tex != null);
@@ -1809,7 +1831,9 @@ namespace GHMenuStyles
                 _pickLogos[st.Id] = tex;
                 return tex;
             }
-            return null;
+            var card = Placeholder(st);
+            if (card != null) _pickLogos[st.Id] = card;
+            return card;
         }
 
         [HideFromIl2Cpp]void ShowOverlay()
@@ -1890,7 +1914,7 @@ namespace GHMenuStyles
             var panel = new GameObject("Panel");
             panel.transform.SetParent(_overlay.transform, false);
             var img = panel.AddComponent<Image>();
-            img.color = new Color(0, 0, 0, 0.78f); img.raycastTarget = false;
+            img.color = new Color(0, 0, 0, 1f); img.raycastTarget = false;
             var prt = panel.GetComponent<RectTransform>();
             prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 0.5f);
             prt.sizeDelta = new Vector2(1200, 330); prt.anchoredPosition = new Vector2(0, 60);

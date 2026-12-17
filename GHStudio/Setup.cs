@@ -96,6 +96,9 @@ namespace GHStudio
             try { log("Adding the mod loader to the game…"); await Task.Run(() => UnpackInto(zip, Paths.Game), ct); }
             finally { TryDelete(zip); }
             if (!LoaderInstalled) throw new Exception("The mod loader didn't unpack as expected.");
+            // asks the mod to hide the loader's text window after the first start
+            var cfg = Path.Combine(Paths.Game, "BepInEx", "config");
+            if (!File.Exists(Path.Combine(cfg, "BepInEx.cfg"))) { Directory.CreateDirectory(cfg); File.WriteAllText(Path.Combine(cfg, "ghstudio-hide-console"), ""); }
         }
 
         /// <summary>Unpacks a zip over a folder. A file that is already there is kept as a .before-ghstudio copy.</summary>

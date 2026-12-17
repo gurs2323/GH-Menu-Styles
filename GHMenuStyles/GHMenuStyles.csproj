@@ -39,6 +39,11 @@
     <Reference Include="$(Interop)\UnityEngine.TextCoreFontEngineModule.dll" Private="false" />
   </ItemGroup>
 
+  <!-- placeholder logos (drawn by logos/make-placeholders.ps1) -->
+  <ItemGroup>
+    <EmbeddedResource Include="logos\*.png" LogicalName="logo.%(Filename).png" />
+  </ItemGroup>
+
   <!-- After building, copy the plugin into Clone Hero's BepInEx/plugins folder -->
   <Target Name="DeployToCloneHero" AfterTargets="Build" Condition="Exists('$(CHDir)\BepInEx\plugins') And '$(NoDeploy)' != 'true'">
     <MakeDir Directories="$(CHDir)\BepInEx\plugins\GHMenuStyles" />
