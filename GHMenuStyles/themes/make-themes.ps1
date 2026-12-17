@@ -1,13 +1,40 @@
-# Draws original look-alike GHLarp themes for games GHLarp has no theme for:
+﻿# Draws original look-alike GHLarp themes for games GHLarp has no theme for:
 #   "RB4 Style" (Rock Band 4) and "GHL Style" (Guitar Hero Live).
 # Every note, fret and sustain image is drawn here with GDI+; nothing is taken from the games.
-# Settings and hit effects start from the installed "RB3 Lite" theme (same image sizes), so it must be installed.
+# Hit effects come from GHLarp's own GH3 theme (each theme falls back to it; GH Live's flares are a blue recolour made
+# on this PC), so GHLarp must be installed. Nothing from another theme is copied.
 # Run with Windows PowerShell 5.1:  powershell -File make-themes.ps1 [-Themes "C:\...\ghlarp\themes"]
-param([string]$Themes = "$env:USERPROFILE\Documents\Clone Hero 6161\ghlarp\themes")
+param([string]$Themes = "$env:USERPROFILE\Documents\Clone Hero 6161\ghlarp\themes",
+  [string]$Highways = (Join-Path ([Environment]::GetFolderPath("MyDocuments")) "Clone Hero\Custom\Highways"))
 Add-Type -AssemblyName System.Drawing
 $ErrorActionPreference = "Stop"
-$base = Join-Path $Themes "RB3 Lite"
-if (-not (Test-Path "$base\settings.ini")) { throw "RB3 Lite theme not found in $Themes" }
+$gh3 = Join-Path $Themes "GH3"
+if (-not (Test-Path "$gh3\FX\note_hit.png")) { throw "GHLarp's GH3 theme not found in $Themes" }
+$settings = @"
+[theme]
+fallback=GH3
+
+[presentation]
+highway_layout=gh3
+hud_style=gh3
+flame_style=gh3
+sustain_mapping=tail
+beat_line_pivot=0.421875
+
+[notes]
+scale=1.25
+star_scale=1
+pivot=0.25
+star_pivot=0.25
+open_pivot=0.5
+normal_fps=1
+hopo_fps=1
+
+[fret]
+scale=1.5
+show_lift=false
+lift_limit=9
+"@
 
 # ---------- helpers ----------
 function C([string]$hex, [int]$a = 255) { $c = [Drawing.ColorTranslator]::FromHtml($hex); [Drawing.Color]::FromArgb($a, $c.R, $c.G, $c.B) }
@@ -208,13 +235,13 @@ function OpenBar([string]$path, $col, [string]$style, [string]$kind) {
 function Build([string]$name, [string]$style, [string]$about, [hashtable]$noteSettings) {
   $dst = Join-Path $Themes $name
   if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
-  Copy-Item $base $dst -Recurse                                   # sizes, FX and settings that already work
-  if ($style -like 'ghl*') { # GH Live's hit flares are blue, not orange: swap red and blue in the copied flame sheets
+  New-Item -ItemType Directory -Force "$dst\FX" | Out-Null          # everything not drawn here falls back to GHLarp's GH3 theme
+  if ($style -like 'ghl*') { # GH Live's hit flares are blue, not orange: swap red and blue in GH3's flame sheets
     $cm = New-Object Drawing.Imaging.ColorMatrix(,[single[][]]@(@(0,0,1,0,0), @(0,1,0,0,0), @(1,0,0,0,0), @(0,0,0,1,0), @(0,0,0,0,1)))
     $ia = New-Object Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm)
     foreach ($fx in 'note_hit.png', 'note_hit_blue.png') {
-      $fp = "$dst\FX\$fx"; if (-not (Test-Path $fp)) { continue }
-      $src = [Drawing.Image]::FromFile($fp); $bmp = New-Object Drawing.Bitmap $src.Width, $src.Height
+      $sp0 = "$gh3\FX\$fx"; $fp = "$dst\FX\$fx"; if (-not (Test-Path $sp0)) { continue }
+      $src = [Drawing.Image]::FromFile($sp0); $bmp = New-Object Drawing.Bitmap $src.Width, $src.Height
       $gg = [Drawing.Graphics]::FromImage($bmp)
       $gg.DrawImage($src, (New-Object Drawing.Rectangle 0, 0, $src.Width, $src.Height), 0, 0, $src.Width, $src.Height, [Drawing.GraphicsUnit]::Pixel, $ia)
       $gg.Dispose(); $src.Dispose(); $bmp.Save($fp, [Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose() }
@@ -258,6 +285,13 @@ function Build([string]$name, [string]$style, [string]$about, [hashtable]$noteSe
       $cv.G.FillRectangle((New-Object Drawing.SolidBrush (C "#000000" 110)), 0, ($t + 2), 1024, $fb[1])
       $cv.G.FillRectangle((VGrad $t $fb[1] @((C "#FFFFFF" 240), (C "#B6BDC5" 235), (C "#6D747D" 230))), 0, $t, 1024, $fb[1]); Save $cv "$h\fretbar_$($fb[0]).png" }
   }
+  if ($style -eq 'rb') { # Rock Band 4 board lines: thin pale strings, bright rails, soft beat lines
+    $h = "$dst\Highway"
+    $cv = Canvas 32 512; $cv.G.FillRectangle((New-Object Drawing.SolidBrush (C "#DDE6F2" 80)), 15, 0, 2, 512); Save $cv "$h\string.png"
+    $cv = Canvas 32 512; $cv.G.FillRectangle((New-Object Drawing.SolidBrush (C "#20242C" 235)), 6, 0, 20, 512); $cv.G.FillRectangle((New-Object Drawing.SolidBrush (C "#F2F6FF" 235)), 13, 0, 6, 512); Save $cv "$h\sidebar2d.png"
+    foreach ($fb in @(@('large', 4, 190), @('medium', 2, 120), @('small', 1, 70))) {
+      $cv = Canvas 1024 64; $cv.G.FillRectangle((New-Object Drawing.SolidBrush (C "#FFFFFF" $fb[2])), 0, [single](37 - $fb[1] / 2), 1024, $fb[1]); Save $cv "$h\fretbar_$($fb[0]).png" }
+  }
   if ($style -eq 'ghlc') { # minimal see-through highway: thin white lane lines, blue-white rails, faint beat lines
     $h = "$dst\Highway"
     $cv = Canvas 32 512; $cv.G.FillRectangle((New-Object Drawing.SolidBrush (C "#FFFFFF" 95)), 15, 0, 2, 512); Save $cv "$h\string.png"
@@ -265,12 +299,12 @@ function Build([string]$name, [string]$style, [string]$about, [hashtable]$noteSe
     foreach ($fb in @(@('large', 4, 200), @('medium', 2, 120), @('small', 1, 70))) {
       $cv = Canvas 1024 64; $cv.G.FillRectangle((New-Object Drawing.SolidBrush (C "#FFFFFF" $fb[2])), 0, [single](37 - $fb[1] / 2), 1024, $fb[1]); Save $cv "$h\fretbar_$($fb[0]).png" }
   }
-  $ini = (Get-Content "$base\settings.ini" -Raw)
+  $ini = $settings
   foreach ($k in $noteSettings.Keys) { $ini = $ini -replace "(?m)^$k=.*$", "$k=$($noteSettings[$k])" }
   if ($style -like 'ghl*') { # GH3's board port draws an opaque board and hides Clone Hero's; turn it off so the
     # player's own highway image (GH Live Fretboard or GH Live See-Through) shows instead.
     $ini += "`r`n[gh3]`r`n; off: use Clone Hero's highway image (pick GH Live Fretboard or GH Live See-Through) instead of GHLarp's GH3 board.`r`nenabled=false`r`nhide_vanilla_board=false`r`nhide_vanilla_beats=false`r`n" }
-  Set-Content "$dst\settings.ini" ("; $about`r`n; Drawn by GHMenuStyles\themes\make-themes.ps1 (original look-alike art). Settings and FX start from RB3 Lite.`r`n" + $ini) -Encoding ascii
+  Set-Content "$dst\settings.ini" ("; $about`r`n; Drawn by GHMenuStyles\themes\make-themes.ps1 (original look-alike art). Anything not here comes from GHLarp's GH3 theme.`r`n" + $ini) -Encoding ascii
   "built $name ($((Get-ChildItem $dst -Recurse -File).Count) files)"
 }
 
@@ -284,7 +318,7 @@ function SeeThroughHighway([string]$path) {
   $g.FillRectangle($br, 0, 0, 1024, 1024)
   foreach ($x in 0, 1012) { $g.FillRectangle((New-Object Drawing.SolidBrush (C "#9FD8FF" 60)), $x, 0, 12, 1024) }  # faint cool rim under GHLarp's rails
   Save $cv $path; "wrote $path" }
-SeeThroughHighway (Join-Path ([Environment]::GetFolderPath("MyDocuments")) "Clone Hero\Custom\Highways\GH Live See-Through.png")
+SeeThroughHighway (Join-Path $Highways "GH Live See-Through.png")
 
 # GHTV's dark rosewood fretboard. Clone Hero scrolls this image, so the grain runs along the highway and it
 # has no top-to-bottom fade (Clone Hero fades the far end itself); fret wires come from the theme's beat lines.
@@ -302,7 +336,7 @@ function FretboardHighway([string]$path) {
   $cb = New-Object Drawing.Drawing2D.ColorBlend 4; $cb.Colors = @((C "#000000" 150), (C "#000000" 0), (C "#000000" 0), (C "#000000" 150)); $cb.Positions = [single[]](0, 0.12, 0.88, 1); $br.InterpolationColors = $cb
   $g.FillRectangle($br, 0, 0, 1024, 1024)                      # darker toward the edges, like the lit centre of GHTV's board
   Save $cv $path; "wrote $path" }
-FretboardHighway (Join-Path ([Environment]::GetFolderPath("MyDocuments")) "Clone Hero\Custom\Highways\GH Live Fretboard.png")
+FretboardHighway (Join-Path $Highways "GH Live Fretboard.png")
 
 Build "RB4 Style" 'rb' "Rock Band 4 look-alike: glossy bar gems, white-topped HOPOs, silver overdrive phrases." @{ scale = '1.25' }
 Build "GHL Style" 'ghl' "Guitar Hero Live look-alike (GHTV): black picks with white rims, cyan Hero Power, silver strike bar, metal strings and fret wires." @{ scale = '1.2' }

@@ -36,6 +36,7 @@
     <!-- the mod's style definitions and built-in defaults (Unity-only parts are left out with STUDIO) -->
     <Compile Include="..\GHMenuStyles\StyleDef.cs" Link="StyleDef.cs" />
     <EmbeddedResource Include="..\GHMenuStyles\logos\*.png" LogicalName="logo.%(Filename).png" />
+    <EmbeddedResource Include="..\GHMenuStyles\themes\make-themes.ps1;..\GHMenuStyles\themes\make-ghl-hud.ps1;..\GHMenuStyles\themes\make-hud-font.ps1" LogicalName="theme.%(Filename).ps1" />
   </ItemGroup>
 
   <!-- After building, copy the app next to the game (not into BepInEx/plugins, which BepInEx scans) -->

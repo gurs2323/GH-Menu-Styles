@@ -1,4 +1,4 @@
-# Redraws GHLarp's GH3 HUD pieces in a Guitar Hero Live-like style for the "GHL Style" theme:
+﻿# Redraws GHLarp's GH3 HUD pieces in a Guitar Hero Live-like style for the "GHL Style" theme:
 # flat see-through shapes, thin white edges, blue-white Hero Power, clean white multiplier digits.
 # GHLarp places these pieces in GH3's layout, so each new piece keeps the outline (alpha mask) of the
 # original it replaces; only the look changes. Output: <theme>\hud\gh3\*.png (pieces left out fall back to GH3).

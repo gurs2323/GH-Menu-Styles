@@ -46,19 +46,19 @@ namespace GHStudio
         void Refresh()
         {
             bool game = Setup.GameFound, loader = game && Setup.LoaderInstalled, mod = game && Setup.ModInstalled, old = mod && Setup.ModOutdated,
-                 tools = Setup.ToolsInstalled, started = game && Setup.StartedOnce, larp = game && Setup.GhlarpInstalled;
+                 tools = Setup.ToolsInstalled, started = game && Setup.StartedOnce, larp = game && Setup.GhlarpInstalled, themes = larp && Setup.ThemesInstalled;
             var songs = Paths.SongRoots();
             // rebuild only when something changed, so buttons don't flicker
-            var now = string.Join("|", Paths.Game, game, loader, mod, old, tools, started, larp, string.Join(";", songs), _busy != null);
+            var now = string.Join("|", Paths.Game, game, loader, mod, old, tools, started, larp, themes, string.Join(";", songs), _busy != null);
             if (now == _last) return;
             _last = now;
 
-            bool all = game && loader && mod && !old && tools;
+            bool all = game && loader && mod && !old && tools && larp && themes;
             _headline.Text = !game ? "First, show Studio where Clone Hero is."
-                : !all ? "One click gets the rest ready. The downloads come from each tool's official page."
+                : !all ? "One click gets the rest ready. Anything you already have, such as GHLarp, is kept: Studio only adds what is missing. The downloads come from each tool's official page."
                 : !started ? "Almost done: start Clone Hero once so the mod can finish installing."
                 : "Everything is ready. Press F6 and F7 in Clone Hero to switch styles.";
-            _go.Content = old && loader && tools ? "Update the mod" : "Set everything up";
+            _go.Content = old && loader && tools && larp && themes ? "Update the mod" : "Set everything up";
             _go.Visibility = all ? Visibility.Collapsed : Visibility.Visible;
             _go.IsEnabled = game && _busy == null;
 
@@ -70,12 +70,12 @@ namespace GHStudio
             Step(mod && !old, "The GH Menu Styles mod", !mod ? "Included in Studio, nothing to download." : old ? "Installed, but this Studio has a different version." : "Installed.");
             Step(tools, "Music and video tools (yt-dlp, ffmpeg)", tools ? "Installed. If YouTube searches or downloads stop working, update yt-dlp." : "For music videos and making songs. About 140 MB download.",
                 tools ? Ui.Btn("Update yt-dlp", () => _ = Run((l, ct) => Setup.UpdateYtDlp(l, ct))) : null);
+            Step(larp && themes, "Highway and gameplay HUD (GHLarp)", larp && themes ? "Installed. Each menu style gets its matching highway and HUD." : larp ? "GHLarp is installed. The Rock Band 4 and Guitar Hero Live themes still need drawing, which takes a few seconds."
+                : "A separate mod by arceuss, from its own GitHub page. Studio then draws the Rock Band 4 and Guitar Hero Live themes for it. About 80 MB download.",
+                Ui.Btn("About GHLarp", () => Open(Setup.GhlarpPage)));
             Step(started, "First start", started ? "Done." : "The first start takes a few minutes while the mod loader prepares the game. Let it finish: the window may look frozen.",
                 loader && mod && !started ? Ui.Btn("Start Clone Hero", StartGame, primary: all) : null);
             Step(songs.Count > 0, "Song folder", songs.Count > 0 ? string.Join("\n", songs) : "Set everything up makes one for you. Already have songs? Add their folder in Clone Hero, under Settings.");
-            _steps.Children.Add(Ui.H2("Optional"));
-            Step(larp, "GHLarp", larp ? "Installed. Studio matches its highway to your menu style." : "A separate mod by arceuss that changes the note highway and gameplay HUD. Studio works without it.",
-                larp ? null : Ui.Btn("Open its page", () => Open(Setup.GhlarpPage)));
         }
 
         void Step(bool done, string title, string text, params Button[] buttons)

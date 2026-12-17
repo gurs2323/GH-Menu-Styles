@@ -44,8 +44,11 @@ namespace GHStudio
         public static bool ToolsInstalled => File.Exists(Paths.YtDlp) && File.Exists(Paths.Ffmpeg) && File.Exists(Path.Combine(Paths.Tools, "ffprobe.exe"));
         /// <summary>The game has been started with the mod at least once (the mod writes its settings file then).</summary>
         public static bool StartedOnce => File.Exists(Paths.ModConfig);
-        public static bool GhlarpInstalled => Directory.Exists(Path.Combine(Paths.Game, "ghlarp"));
-        public static bool Ready => GameFound && LoaderInstalled && ModInstalled && ToolsInstalled;
+        public static bool GhlarpInstalled => File.Exists(Path.Combine(Paths.Game, "version.dll")) && Directory.Exists(Path.Combine(Paths.GhlarpThemes, "GH3"));
+        /// <summary>The gameplay themes Studio draws for the styles GHLarp has no theme for.</summary>
+        static readonly string[] OwnThemes = { "RB4 Style", "GHL Style", "GHL Style Color" };
+        public static bool ThemesInstalled => OwnThemes.All(t => File.Exists(Path.Combine(Paths.GhlarpThemes, t, "settings.ini")));
+        public static bool Ready => GameFound && LoaderInstalled && ModInstalled && ToolsInstalled && GhlarpInstalled && ThemesInstalled;
 
         public static bool GameRunning
         {
@@ -69,12 +72,14 @@ namespace GHStudio
         public static async Task InstallMissing(Action<string> log, CancellationToken ct)
         {
             if (!GameFound) throw new Exception("Pick your Clone Hero folder first.");
-            if (!LoaderInstalled || !ModInstalled || ModOutdated)
+            if (!LoaderInstalled || !ModInstalled || ModOutdated || !GhlarpInstalled || !ThemesInstalled)
             {
                 if (GameRunning) throw new Exception("Close Clone Hero first, then try again.");
                 CheckWritable();
                 if (!LoaderInstalled) await InstallLoader(log, ct);
-                InstallMod(log);
+                if (!ModInstalled || ModOutdated) InstallMod(log);
+                if (!GhlarpInstalled) await InstallGhlarp(log, ct);
+                if (!ThemesInstalled) await InstallThemes(log, ct);
             }
             if (!ToolsInstalled) await InstallTools(log, ct);
             // a place for songs, when the game has none yet (Clone Hero's own default folder)
@@ -115,6 +120,46 @@ namespace GHStudio
                 if (File.Exists(to) && !File.Exists(to + ".before-ghstudio")) File.Copy(to, to + ".before-ghstudio");
                 e.ExtractToFile(to, true);
             }
+        }
+
+        /// <summary>GHLarp (by arceuss) draws the note highway and the gameplay HUD. It comes from its own GitHub page.</summary>
+        static async Task InstallGhlarp(Action<string> log, CancellationToken ct)
+        {
+            log("Getting GHLarp, which draws the highway and gameplay HUD (about 80 MB)…");
+            var (url, sha) = await Asset("arceuss/GHLarp", n => n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase), ct);
+            var zip = await Download(url, sha, log, ct);
+            try { log("Adding GHLarp to the game…"); await Task.Run(() => UnpackInto(zip, Paths.Game), ct); }
+            finally { TryDelete(zip); }
+            if (!GhlarpInstalled) throw new Exception("GHLarp didn't unpack as expected.");
+        }
+
+        /// <summary>Draws the Rock Band 4 and Guitar Hero Live gameplay themes into GHLarp's themes folder, on this PC,
+        /// with the scripts kept inside Studio. Pieces they don't draw come from GHLarp's own GH3 theme.</summary>
+        static async Task InstallThemes(Action<string> log, CancellationToken ct)
+        {
+            log("Drawing the Rock Band 4 and Guitar Hero Live gameplay themes…");
+            var dir = Path.Combine(Paths.Cache, "themes-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                var asm = Assembly.GetExecutingAssembly();
+                foreach (var name in new[] { "make-themes", "make-ghl-hud", "make-hud-font" })
+                {
+                    using var st = asm.GetManifestResourceStream($"theme.{name}.ps1") ?? throw new Exception("This copy of Studio was built without the theme scripts inside it.");
+                    using var to = File.Create(Path.Combine(dir, name + ".ps1")); st.CopyTo(to);
+                }
+                var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe"))
+                { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+                foreach (var a in new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(dir, "make-themes.ps1"),
+                    "-Themes", Paths.GhlarpThemes, "-Highways", Path.Combine(Paths.Data, "Custom", "Highways") }) psi.ArgumentList.Add(a);
+                using var p = Process.Start(psi);
+                var err = p.StandardError.ReadToEndAsync(); var outp = p.StandardOutput.ReadToEndAsync();
+                await p.WaitForExitAsync(ct);
+                if (p.ExitCode != 0 || !ThemesInstalled)
+                    throw new Exception("The gameplay themes couldn't be drawn. " + ((await err).Trim().Split('\n').FirstOrDefault() ?? "").Trim());
+                await outp;
+            }
+            finally { try { Directory.Delete(dir, true); } catch { } }
         }
 
         static void InstallMod(Action<string> log)

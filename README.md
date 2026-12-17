@@ -4,12 +4,18 @@ Make [Clone Hero](https://clonehero.net) look like the rhythm games it grew out 
 
 It comes in two parts, in one download:
 
-- **The mod** restyles Clone Hero's menus and song list after Guitar Hero III, Guitar Hero Live and Rock Band 4. Switch styles while you play.
+- **The mod** restyles Clone Hero's menus, song list and gameplay HUD after Guitar Hero III, Guitar Hero Live and Rock Band 4. Switch styles while you play.
 - **Studio** is a Windows app that installs the mod, finds songs and music videos, and makes new songs.
 
 | Guitar Hero III | Guitar Hero Live | Rock Band 4 |
 |---|---|---|
 | ![Guitar Hero III song list](docs/images/songs-gh3.jpg) | ![Guitar Hero Live song list](docs/images/songs-ghlive.jpg) | ![Rock Band 4 song list](docs/images/songs-rb4.jpg) |
+
+The highway and HUD change with the style too:
+
+| Guitar Hero III | Guitar Hero Live | Rock Band 4 |
+|---|---|---|
+| ![Guitar Hero III gameplay](docs/images/gameplay-gh3.jpg) | ![Guitar Hero Live gameplay](docs/images/gameplay-ghlive.jpg) | ![Rock Band 4 gameplay](docs/images/gameplay-rb4.jpg) |
 
 ## Get started
 
@@ -23,7 +29,9 @@ You need Windows 10 or 11 (64-bit) and Clone Hero. The mod is made for Clone Her
 
 ![The Setup page](docs/images/setup.png)
 
-Setup downloads about 170 MB: the mod loader (BepInEx) and the music and video tools (yt-dlp and ffmpeg), each from its own official page. You don't have to install anything else.
+Setup downloads about 250 MB: the mod loader (BepInEx), the highway and HUD mod ([GHLarp](https://github.com/arceuss/GHLarp), by arceuss) and the music and video tools (yt-dlp and ffmpeg), each from its own official page. You don't have to install anything else.
+
+**Already have Clone Hero, BepInEx or GHLarp?** Do the same steps. Studio finds what is installed, keeps it as it is, and only adds what is missing. Your GHLarp settings and themes are not changed; Studio adds three themes of its own beside them.
 
 ## What you can do
 
@@ -90,7 +98,11 @@ Only people with the QR code can add songs. Click **New QR code** to stop the ol
 
 ### Highways and HUD
 
-The optional [GHLarp](https://github.com/arceuss/GHLarp) mod changes the note highway. With it installed, **Highways & HUD** chooses which look goes with each menu style.
+[GHLarp](https://github.com/arceuss/GHLarp) draws the note highway and the gameplay HUD, and Setup installs it for you. GHLarp has no Rock Band 4 or Guitar Hero Live look, so Studio draws those themes on your PC during Setup. Each menu style then gets its matching highway and HUD.
+
+GHLarp reads its theme when the game starts. After you switch style with F6 or F7, press **F9** to restart Clone Hero so the highway and HUD change too.
+
+**Highways & HUD** in Studio chooses which look goes with each menu style. For the Guitar Hero Live look, also pick the **GH Live See-Through** or **GH Live Fretboard** highway in the game, in your player menu under **Highway**.
 
 ## If something doesn't work
 
