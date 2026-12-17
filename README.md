@@ -1,0 +1,110 @@
+# GH Menu Styles
+
+Make [Clone Hero](https://clonehero.net) look like the rhythm games it grew out of, and add songs to it in a few clicks, from your PC or your phone.
+
+It comes in two parts, in one download:
+
+- **The mod** restyles Clone Hero's menus and song list after Guitar Hero III, Guitar Hero Live and Rock Band 4. Switch styles while you play.
+- **Studio** is a Windows app that installs the mod, finds songs and music videos, and makes new songs.
+
+![The Styles page in Studio](docs/images/styles.png)
+
+## Get started
+
+You need Windows 10 or 11 (64-bit) and Clone Hero. The mod is made for Clone Hero **1.1.0.6161**.
+
+1. Download **GH Menu Styles Studio.exe** from the [Releases page](../../releases/latest). Put it anywhere you like.
+2. Open it. Windows may say it protected your PC, because the app isn't signed. Choose **More info**, then **Run anyway**.
+3. Click **Set everything up**. If Studio can't find Clone Hero, pick its folder first.
+4. Click **Start Clone Hero**. The first start takes a few minutes and may look frozen. Let it finish.
+5. Press **F6** or **F7** in the game to switch styles.
+
+![The Setup page](docs/images/setup.png)
+
+Setup downloads about 170 MB: the mod loader (BepInEx) and the music and video tools (yt-dlp and ffmpeg), each from its own official page. You don't have to install anything else.
+
+## What you can do
+
+### Change the look of the game
+
+Press **F6** and **F7** in Clone Hero to go through the styles. Your choice is remembered.
+
+To change a style, open **Styles** in Studio, pick one, edit its colours, fonts or logo, and click **Save**. If the game is open, it updates right away. Eight more styles are included: to see them all, empty the **Shown Styles** box in **Mod settings**.
+
+### Get songs
+
+Search a large library of charts made by the community, pick one or more, and click **Add selected song**. Studio marks the songs you already have and can look for a music video to play behind each one.
+
+![The Get songs page](docs/images/get-songs.png)
+
+### Make a song nobody has charted
+
+1. Open **Make songs** and paste a Spotify, Apple Music or YouTube link, or type the song's details.
+2. Click **Find the song on YouTube** and pick the right recording, or choose a music file from your PC.
+3. Leave **Auto-chart it** ticked to get a first draft for guitar, bass and drums.
+4. Fix up the notes in [Moonscraper Chart Editor](https://github.com/FireFox2000000/moonscraper-chart-editor). Studio can install it for you.
+
+An automatic chart is a starting point. The timing is usually good, but the notes are rougher than in a chart made by a person.
+
+![The Make songs page](docs/images/make-songs.png)
+
+### Add songs from your phone
+
+Good for parties: guests can add songs themselves.
+
+1. Open **Phone** in Studio and click **Turn on**. If Windows asks about network access, allow it.
+2. Scan the QR code with a phone on the same Wi-Fi.
+3. Search for a song and add it, or use **Make a song** with a Spotify, Apple Music or YouTube link.
+
+Only people with the QR code can add songs. Click **New QR code** to stop the old one from working.
+
+<p>
+  <img src="docs/images/phone-get-songs.jpg" width="270" alt="Getting songs on a phone">
+  <img src="docs/images/phone-make-a-song.jpg" width="270" alt="Making a song on a phone">
+</p>
+
+### Add music videos
+
+**Song videos** lists your songs and shows which have a video. Pick a song to find one, or click **Fetch missing videos** to go through them all. Studio lines each video up with the song.
+
+### Highways and HUD
+
+The optional [GHLarp](https://github.com/arceuss/GHLarp) mod changes the note highway. With it installed, **Highways & HUD** chooses which look goes with each menu style.
+
+## If something doesn't work
+
+| Problem | Try this |
+|---|---|
+| New songs don't show up | In Clone Hero, go to **Settings** and choose **Scan Songs**. |
+| YouTube searches or downloads fail | Open **Setup** and click **Update yt-dlp**. YouTube changes often. |
+| Studio can't change the game folder | Move Clone Hero out of Program Files, for example to Documents, then pick it again in **Setup**. |
+| The styles don't appear in the game | Check that every step in **Setup** has a tick, then restart Clone Hero. |
+| The phone can't open the page | Put it on the same Wi-Fi as the PC, and allow Studio through Windows Firewall. |
+
+## Remove it
+
+Close Clone Hero and delete the `BepInEx` and `dotnet` folders, `winhttp.dll`, `doorstop_config.ini` and `.doorstop_version` from the game folder. This also removes any other BepInEx mods. Then delete the Studio app. Your songs stay where they are.
+
+## Good to know
+
+- This is a fan project. It isn't made or approved by the makers of Clone Hero, Guitar Hero or Rock Band, and those names belong to their owners.
+- The styles are original look-alikes drawn by the mod. No logos, artwork or fonts from those games are included.
+- Spotify and Apple Music links only supply a song's details. Only download music and videos you have the right to use.
+
+## For developers
+
+You need the .NET 8 SDK or newer, and a Clone Hero folder that has been started once with BepInEx installed.
+
+```powershell
+# 1. the mod (also copies it into that game folder)
+dotnet build GHMenuStyles -c Release -p:CHDir="D:\path\to\Clone Hero"
+
+# 2. Studio, as one file with the mod inside
+dotnet publish GHStudio -c Release -r win-x64 --self-contained true -p:CHDir=NONE -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish
+```
+
+[Mod details](docs/MOD-DETAILS.md) covers the style files and how the mod works.
+
+## Thanks
+
+[BepInEx](https://github.com/BepInEx/BepInEx), [GHLarp](https://github.com/arceuss/GHLarp), [Moonscraper](https://github.com/FireFox2000000/moonscraper-chart-editor), [Chorus Encore](https://www.enchor.us) and [Bridge](https://github.com/Geomitron/Bridge), [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [FFmpeg](https://ffmpeg.org).
