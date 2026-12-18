@@ -87,6 +87,7 @@ namespace HeroSkins
         {
             HandleKeys();
             SongSections.Enforce();
+            Voice.Tick();
 
             int scene = SceneManager.GetActiveScene().handle;
             if (scene != _sceneHandle)

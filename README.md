@@ -128,6 +128,22 @@ Close Clone Hero and delete the `BepInEx` and `dotnet` folders, `winhttp.dll`, `
 - The styles are original look-alikes drawn by the mod. No logos, artwork or fonts from those games are included, which is why the logos are placeholders.
 - Spotify and Apple Music links only supply a song's details. Only download music and videos you have the right to use.
 
+## Voice search
+
+In the song list, press **Search** (the blue button) and speak instead of typing. The search box shows "Listening..." for a few seconds.
+
+- Say an **artist**, **song**, **album** or **genre** from your library. The list jumps to it. For an artist, album or genre it also sorts the list that way, so everything by them is together.
+- Say **"sort by artist"**, or song, album, genre, year, charter, playlist, length or date added.
+- You can still type as before. If nothing is understood, it listens once more, then leaves you to type.
+
+Good to know:
+
+- It uses the speech recognition built into Windows, in English. Nothing you say leaves your PC, and the microphone is only open while the box says it is listening.
+- It only knows the names in your own song library, which is what makes it accurate. It can't search for anything else.
+- The game's sound is turned down while it listens, so the song preview isn't mistaken for words.
+- A laptop with its lid closed hears poorly. Use a headset or USB microphone when you play on a TV.
+- To turn it off, untick **Voice Search** under **Mod settings**.
+
 ## Playing on a TV
 
 Two switches under **Mod settings**, in **While you play**, help when a laptop is plugged into a TV:

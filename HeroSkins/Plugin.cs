@@ -18,7 +18,7 @@ namespace HeroSkins
         internal static ConfigEntry<bool> DoBackground, DoText, DoFonts, DoPanels, HideSocials, HideNews, DoLogo, SyncGHLarp, OwnHud, PreviewHeroFire, HeroPowerSound, HeroNoteFire, HeroFireAllGH, RockNeedle;
         public static ConfigEntry<float> NeedleX, NeedleY, NeedleLength, NeedleSwing, MeterX, MeterY, MeterSize;
         internal static ConfigEntry<float> HeroPowerVolume;
-        internal static ConfigEntry<bool> FlatList;
+        internal static ConfigEntry<bool> FlatList, VoiceSearch;
         internal static ConfigEntry<bool> OneSection;
         internal static ConfigEntry<string> ShownStyles;
         internal static string StylesDir;
@@ -81,11 +81,14 @@ namespace HeroSkins
             HideNews = Config.Bind("Parts", "HideNews", true, "Hide the News feed panel on the right of the main menu (the NEWS button still opens it).");
             HideSocials = Config.Bind("Parts", "HideSocialLinks", true, "Hide the Discord / Twitter / website links in the top-left of the main menu (applies with any style, including 'off').");
 
+            VoiceSearch = Config.Bind("SongList", "VoiceSearch", true, "Voice search: when you open Search in the song list, the microphone listens for a few seconds. Say an artist, song, album or genre from your library, or \"sort by artist\" (song, album, genre, year...). Typing still works. Uses Windows speech recognition (English); nothing is sent anywhere.");
             FlatList = Config.Bind("SongList", "FlatSongList", true, "Keep every song-list section (by letter, artist, genre, playlist...) open: sections keep their headings but can't be collapsed. Takes effect the next time the list is sorted or the game starts.");
             OneSection = Config.Bind("SongList", "OneSection", false, "With FlatSongList on, also merge all sections into one \"All Songs\" section (no section headings).");
 
             StylesDir = Path.Combine(Paths.PluginPath, "HeroSkins", "Styles");
-            SongSections.Init(new HarmonyLib.Harmony(Guid));
+            var harmony = new HarmonyLib.Harmony(Guid);
+            SongSections.Init(harmony);
+            Voice.Init(harmony);
 
             AddComponent<StyleDriver>();
             L.LogInfo($"Hero Skins {Version} loaded. Styles folder: {StylesDir}");

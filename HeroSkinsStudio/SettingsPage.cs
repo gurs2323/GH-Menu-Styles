@@ -37,7 +37,7 @@ namespace HeroSkinsStudio
         static readonly (string Section, string Title)[] Sections =
         {
             ("General", "Style"), ("Parts", "What the mod changes in the menus"), ("Gameplay", "Gameplay HUD and effects"),
-            ("GHLarp", "GHLarp"), ("Hotkeys", "Hotkeys"),
+            ("SongList", "Song list and voice search"), ("GHLarp", "GHLarp"), ("Hotkeys", "Hotkeys"),
         };
 
         public void Reload()

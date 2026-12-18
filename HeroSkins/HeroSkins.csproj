@@ -42,6 +42,7 @@
   <!-- placeholder logos (drawn by logos/make-placeholders.ps1) -->
   <ItemGroup>
     <EmbeddedResource Include="logos\*.png" LogicalName="logo.%(Filename).png" />
+    <EmbeddedResource Include="voice\voice-listen.ps1" LogicalName="voice-listen.ps1" />
   </ItemGroup>
 
   <!-- After building, copy the plugin into Clone Hero's BepInEx/plugins folder -->
