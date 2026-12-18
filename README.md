@@ -1,5 +1,7 @@
 # Hero Skins
 
+**The all-in-one companion for Clone Hero.** Classic game looks, songs, videos and a song maker, set up in one click.
+
 Make [Clone Hero](https://clonehero.net) look like the rhythm games it grew out of, and add songs to it in a few clicks, from your PC or your phone.
 
 It comes in two parts, in one download:
