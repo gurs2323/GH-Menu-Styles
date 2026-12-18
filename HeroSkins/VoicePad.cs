@@ -6,13 +6,14 @@ using HarmonyLib;
 using TMPro;
 using UnityEngine;
 using Filter = SongSelectSearch.EnumNPrivateSealedvaSoArAlChPlGe8vSoUnique;
+using SongLists = ObjectPublicAbstractSealedLi1SoDi2ObInLi1SoUnique;
 
 namespace HeroSkins
 {
     /// <summary>
     /// The on-screen keyboard of the search box, for searching with only a guitar or gamepad in hand. When Search is
     /// set to "On-screen keyboard", the box grows a grid of letters: the strum bar moves along it, Green picks, Red
-    /// deletes, Yellow is a space, Orange jumps a row. The microphone isn't used in this mode. For that, Clone Hero closes its box as it does on Enter (so the song list gets its buttons back), and the
+    /// deletes, Yellow is a space, Orange jumps a row, Blue changes what is searched (anything, song, artist, album, genre). The microphone isn't used in this mode. For that, Clone Hero closes its box as it does on Enter (so the song list gets its buttons back), and the
     /// box is then shown again with its own typing switched off: the list's buttons come to us instead.
     /// </summary>
     internal static partial class Voice
@@ -26,6 +27,8 @@ namespace HeroSkins
         static float _padAsked;
         static string _typed = "", _gameHint;
         static int _key;
+        static int _type;          // what to search: 0 anything, then Types[_type - 1]; kept between searches
+        static readonly (Filter by, string label)[] Types = { (Filter.Song, "Song"), (Filter.Artist, "Artist"), (Filter.Album, "Album"), (Filter.Genre, "Genre") };
         static float _padSince;
         static TextMeshProUGUI _grid;
         // the box as Clone Hero laid it out, to put back afterwards
@@ -69,7 +72,6 @@ namespace HeroSkins
             try
             {
                 if (act == "blue-up" || Time.unscaledTime - _padSince < 0.25f) return false;   // the press that opened the box
-                if (act == "blue") return false;
                 switch (act)
                 {
                     case "down": _key = (_key + 1) % KeyCount; break;
@@ -84,6 +86,7 @@ namespace HeroSkins
                         if (_key == KeyDelete) Delete(); else Type(_key == KeySpace ? ' ' : Letters[_key]);
                         break;
                     case "yellow": Type(' '); break;
+                    case "blue": _type = (_type + 1) % (Types.Length + 1); Find(); break;
                     case "red": if (_typed.Length == 0) { ClosePad(); return false; } Delete(); break;
                 }
                 DrawPad();
@@ -95,21 +98,78 @@ namespace HeroSkins
         static void Type(char c) { if (_typed.Length < 40 && !(c == ' ' && (_typed.Length == 0 || _typed.EndsWith(" ")))) { _typed += c; Find(); } }
         static void Delete() { if (_typed.Length > 0) { _typed = _typed.Substring(0, _typed.Length - 1); Find(); } }
 
-        /// <summary>Jumps to what has been spelled so far: a song by that name, else an artist, album or genre.</summary>
+        /// <summary>Jumps to what has been spelled so far. Searching "anything" tries a song by that name, then an artist, album or genre.</summary>
         static void Find()
         {
             string q = _typed.Trim();
             if (q.Length == 0) { Say(""); return; }
-            (Filter by, string label)[] ways = { (Filter.Song, "Song"), (Filter.Artist, "Artist"), (Filter.Album, "Album"), (Filter.Genre, "Genre") };
-            foreach (var (by, label) in ways)
+            if (_type > 0)
             {
-                Jump(by, q);
-                var s = Try2(() => _box.songSelect.currentSong);
-                if (s == null) continue;
-                string got = by == Filter.Song ? Try(() => s.Name_StrippedTags) : by == Filter.Artist ? Try(() => s.Artist_StrippedTags) : by == Filter.Album ? Try(() => s.Album_StrippedTags) : Try(() => s.Genre_StrippedTags);
-                if (got != null && got.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) { Say(label + ": " + got.Trim()); return; }
+                // with one kind chosen the list is grouped by it, so everything of that artist, album or genre is together
+                var (by, label) = Types[_type - 1];
+                if (by != Filter.Song && Try(() => SongLists.prop_String_0) != label && Sort(label)) Redraw();
+                Say(Lands(by, q, out var got) ? label + ": " + got : "No " + label.ToLowerInvariant() + " like that");
+                return;
             }
+            foreach (var (by, label) in Types)
+                if (Lands(by, q, out var got)) { Say(label + ": " + got); return; }
             Say("No match");
+        }
+
+        /// <summary>Clone Hero's jump, and whether the song it landed on really has the text in that field.</summary>
+        static bool Lands(Filter by, string q, out string got)
+        {
+            Jump(by, q);
+            got = Field(Try2(() => _box.songSelect.currentSong), by);
+            if (got != null && got.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            if (by == Filter.Song) return false;
+            // Clone Hero's own search misses some albums and genres: look the library over ourselves and go by one of its songs
+            string best = null, song = null; bool bestStarts = false;
+            var sections = SongLists.field_Public_Static_List_1_ObjectPublicStLi1SoBoInStInInUnique_0;
+            for (int i = 0; sections != null && i < sections.Count; i++)
+            {
+                var songs = sections[i].field_Public_List_1_SongEntry_0;
+                for (int n = 0; songs != null && n < songs.Count; n++)
+                {
+                    string f = Field(songs[n], by);
+                    if (f == null) continue;
+                    int at = f.IndexOf(q, StringComparison.OrdinalIgnoreCase);
+                    if (at < 0) continue;
+                    bool starts = at == 0;
+                    if (best != null && (bestStarts && !starts || bestStarts == starts && string.Compare(f, best, StringComparison.OrdinalIgnoreCase) >= 0)) continue;
+                    string title = Try(() => songs[n].Name_StrippedTags);
+                    if (string.IsNullOrWhiteSpace(title)) continue;
+                    best = f; bestStarts = starts; song = title;
+                }
+            }
+            if (song == null) return false;
+            Jump(Filter.Song, song);
+            got = Field(Try2(() => _box.songSelect.currentSong), by);
+            return got != null && got.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        /// <summary>After a sort the list is only drawn again when the selection moves: move to another song and back.</summary>
+        static void Redraw()
+        {
+            string here = Try(() => _box.songSelect.currentSong.Name_StrippedTags), other = null;
+            var sections = SongLists.field_Public_Static_List_1_ObjectPublicStLi1SoBoInStInInUnique_0;
+            for (int i = 0; other == null && sections != null && i < sections.Count; i++)
+            {
+                var songs = sections[i].field_Public_List_1_SongEntry_0;
+                for (int n = 0; other == null && songs != null && n < songs.Count; n++)
+                {
+                    string t = Try(() => songs[n].Name_StrippedTags);
+                    if (!string.IsNullOrWhiteSpace(t) && !string.Equals(t, here, StringComparison.OrdinalIgnoreCase)) other = t;
+                }
+            }
+            if (other != null) Jump(Filter.Song, other);
+            if (!string.IsNullOrEmpty(here)) Jump(Filter.Song, here);
+        }
+
+        static string Field(SongEntry s, Filter by)
+        {
+            if (s == null) return null;
+            return (by == Filter.Song ? Try(() => s.Name_StrippedTags) : by == Filter.Artist ? Try(() => s.Artist_StrippedTags) : by == Filter.Album ? Try(() => s.Album_StrippedTags) : Try(() => s.Genre_StrippedTags))?.Trim();
         }
 
         static void OpenPad()
@@ -153,7 +213,7 @@ namespace HeroSkins
                 }
                 _grid.gameObject.SetActive(true);
                 var filter = _box.filterText; var tab = _box.transform.Find("Image/Top/presstab")?.GetComponent<TextMeshProUGUI>();
-                if (filter != null) { _filterWas = filter.text; filter.text = "Search your songs"; }
+                if (filter != null) _filterWas = filter.text;
                 if (tab != null) { _tabWas = tab.text; tab.text = "SPELL IT WITH THE STRUM BAR"; }
                 Say("");
                 DrawPad();
@@ -192,6 +252,9 @@ namespace HeroSkins
             if (_typed.Length == 0) { st.text = PadPlaceholder; st.color = new Color(0.5f, 0.5f, 0.5f, 1); }
             else { st.text = _typed + "_"; st.color = Color.yellow; }
 
+            var head = _box.filterText;
+            if (head != null) head.text = "Searching for: <b>" + (_type == 0 ? "Anything" : Types[_type - 1].label) + "</b>";
+
             var sb = new StringBuilder("<mspace=0.74em>");
             for (int i = 0; i < KeySpace; i++)
             {
@@ -199,7 +262,7 @@ namespace HeroSkins
                 if (i % Cols == Cols - 1) sb.Append('\n');
             }
             Cell(sb, " SPACE ", _key == KeySpace); Cell(sb, "DELETE ", _key == KeyDelete); Cell(sb, " DONE  ", _key == KeyDone);
-            sb.Append("</mspace>\n<size=54%>\n<color=#5CD65C>GREEN</color> pick    <color=#FF5A5A>RED</color> delete    <color=#FFD21E>YELLOW</color> space    <color=#FF9A3C>ORANGE</color> next row</size>");
+            sb.Append("</mspace>\n<size=54%>\n<color=#5CD65C>GREEN</color> pick    <color=#FF5A5A>RED</color> delete    <color=#FFD21E>YELLOW</color> space    <color=#FF9A3C>ORANGE</color> next row    <color=#5AA8FF>BLUE</color> search for</size>");
             _grid.text = sb.ToString();
         }
 

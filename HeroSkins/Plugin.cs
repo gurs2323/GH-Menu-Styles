@@ -83,7 +83,7 @@ namespace HeroSkins
             HideNews = Config.Bind("Parts", "HideNews", true, "Hide the News feed panel on the right of the main menu (the NEWS button still opens it).");
             HideSocials = Config.Bind("Parts", "HideSocialLinks", true, "Hide the Discord / Twitter / website links in the top-left of the main menu (applies with any style, including 'off').");
 
-            SearchWith = Config.Bind("SongList", "SearchWith", SearchKeyboard, new ConfigDescription("What the Search button in the song list gives you. On-screen keyboard: letters to pick with the strum bar (Green picks, Red deletes, Yellow is a space, Orange jumps a row). Voice: the microphone listens for a few seconds; say an artist, song, album or genre from your library, or \"sort by artist\". Typing only: Clone Hero's own box, for a real keyboard.", new AcceptableValueList<string>(SearchKeyboard, SearchVoice, SearchTyping)));
+            SearchWith = Config.Bind("SongList", "SearchWith", SearchKeyboard, new ConfigDescription("What the Search button in the song list gives you. On-screen keyboard: letters to pick with the strum bar (Green picks, Red deletes, Yellow is a space, Orange jumps a row, Blue changes what is searched). Voice: the microphone listens for a few seconds; say an artist, song, album or genre from your library, or \"sort by artist\". Typing only: Clone Hero's own box, for a real keyboard.", new AcceptableValueList<string>(SearchKeyboard, SearchVoice, SearchTyping)));
 
             // the two switches this replaced: take them out of the settings file so Studio doesn't show dead ones
 
