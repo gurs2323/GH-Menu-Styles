@@ -128,15 +128,11 @@ Close Clone Hero and delete the `BepInEx` and `dotnet` folders, `winhttp.dll`, `
 - The styles are original look-alikes drawn by the mod. No logos, artwork or fonts from those games are included, which is why the logos are placeholders.
 - Spotify and Apple Music links only supply a song's details. Only download music and videos you have the right to use.
 
-## Voice search and the on-screen keyboard
+## Searching without a keyboard
 
-In the song list, press **Search** (the blue button) and speak instead of typing. The search box shows "Listening..." for a few seconds.
+The **Search** button in the song list (blue) can work three ways. Pick one with **Search With** under **Mod settings**:
 
-- Say an **artist**, **song**, **album** or **genre** from your library. The list jumps to it. For an artist, album or genre it also sorts the list that way, so everything by them is together.
-- Say **"sort by artist"**, or song, album, genre, year, charter, playlist, length or date added.
-- If nothing is understood, it listens once more, then leaves you to spell or type it.
-
-**No keyboard in reach?** When you open Search from a guitar or gamepad, the box also shows an on-screen keyboard, and the list jumps as you spell:
+**On-screen keyboard** (the default). The search box shows letters, and the list jumps as you spell a song, artist, album or genre:
 
 | Button | Does |
 |---|---|
@@ -145,17 +141,19 @@ In the song list, press **Search** (the blue button) and speak instead of typing
 | Green | Pick the letter |
 | Yellow | Space |
 | Red | Delete; with nothing spelled, close |
-| Blue | Clear and listen again |
 
-Pick **DONE** (or Red on an empty box) to close it and stay on the song you found. Opening Search from a real keyboard gives the normal typing box, as before.
+Pick **DONE** (or Red on an empty box) to close it and stay on the song you found.
 
-Good to know:
+**Voice.** The box listens for a few seconds instead:
 
-- It uses the speech recognition built into Windows, in English. Nothing you say leaves your PC. The microphone is only opened when you press Search (or Blue), for a few seconds.
-- It only knows the names in your own song library, which is what makes it accurate. It can't search for anything else.
-- The game's sound is turned down while it listens, so the song preview isn't mistaken for words.
+- Say an **artist**, **song**, **album** or **genre** from your library. The list jumps to it. For an artist, album or genre it also sorts the list that way, so everything by them is together.
+- Say **"sort by artist"**, or song, album, genre, year, charter, playlist, length or date added.
+- It uses the speech recognition built into Windows, in English. Nothing you say leaves your PC, and the microphone is only opened when you press Search.
+- It only knows the names in your own song library, which is what makes it accurate.
+- The game's sound is turned down while it listens. If the box says there is no sound from the microphone, check that it isn't muted in Windows.
 - A laptop with its lid closed hears poorly. Use a headset or USB microphone when you play on a TV.
-- To turn either off, untick **Voice Search** or **On Screen Keyboard** under **Mod settings**.
+
+**Typing only.** Clone Hero's own search box, for a real keyboard.
 
 ## Playing on a TV
 

@@ -11,14 +11,13 @@ namespace HeroSkins
 {
     /// <summary>
     /// The on-screen keyboard of the search box, for searching with only a guitar or gamepad in hand. When Search is
-    /// opened from a controller (no key was pressed on a real keyboard just before), the box grows a grid of letters:
-    /// the strum bar moves along it, Green picks, Red deletes, Yellow is a space, Orange jumps a row, Blue listens
-    /// again. For that, Clone Hero closes its box as it does on Enter (so the song list gets its buttons back), and the
+    /// set to "On-screen keyboard", the box grows a grid of letters: the strum bar moves along it, Green picks, Red
+    /// deletes, Yellow is a space, Orange jumps a row. The microphone isn't used in this mode. For that, Clone Hero closes its box as it does on Enter (so the song list gets its buttons back), and the
     /// box is then shown again with its own typing switched off: the list's buttons come to us instead.
     /// </summary>
     internal static partial class Voice
     {
-        const string Placeholder = "Say an artist, song, album or genre";
+        const string Placeholder = "Say an artist, song, album or genre", PadPlaceholder = "Spell a song, artist, album or genre";
         const string Letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
         const int Cols = 9, KeySpace = 36, KeyDelete = 37, KeyDone = 38, KeyCount = 39;
 
@@ -70,7 +69,7 @@ namespace HeroSkins
             try
             {
                 if (act == "blue-up" || Time.unscaledTime - _padSince < 0.25f) return false;   // the press that opened the box
-                if (act != "blue") StopListening();
+                if (act == "blue") return false;
                 switch (act)
                 {
                     case "down": _key = (_key + 1) % KeyCount; break;
@@ -86,15 +85,12 @@ namespace HeroSkins
                         break;
                     case "yellow": Type(' '); break;
                     case "red": if (_typed.Length == 0) { ClosePad(); return false; } Delete(); break;
-                    case "blue": _typed = ""; _tries = 0; _wantListen = true; Say(_ready ? Hint : "Voice search is getting ready..."); break;
                 }
                 DrawPad();
             }
             catch (Exception e) { Plugin.L.LogWarning("On-screen keyboard: " + e.Message); }
             return false;
         }
-
-        static void StopListening() { if (_waitingId >= 0 || _wantListen) { _waitingId = -1; _wantListen = false; Unduck(); Say(""); } }
 
         static void Type(char c) { if (_typed.Length < 40 && !(c == ' ' && (_typed.Length == 0 || _typed.EndsWith(" ")))) { _typed += c; Find(); } }
         static void Delete() { if (_typed.Length > 0) { _typed = _typed.Substring(0, _typed.Length - 1); Find(); } }
@@ -114,14 +110,6 @@ namespace HeroSkins
                 if (got != null && got.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) { Say(label + ": " + got.Trim()); return; }
             }
             Say("No match");
-        }
-
-        /// <summary>Whether Search was opened from a controller: Windows saw no keyboard or mouse activity just before.</summary>
-        static bool FromController()
-        {
-            if (File.Exists(Path.Combine(BepInEx.Paths.BepInExRootPath, "HeroSkins-pad-test.txt"))) return true;   // for trying it from a keyboard
-            var li = new LASTINPUTINFO { cbSize = 8 };
-            return GetLastInputInfo(ref li) && unchecked((uint)Environment.TickCount - li.dwTime) > 600;
         }
 
         static void OpenPad()
@@ -166,7 +154,8 @@ namespace HeroSkins
                 _grid.gameObject.SetActive(true);
                 var filter = _box.filterText; var tab = _box.transform.Find("Image/Top/presstab")?.GetComponent<TextMeshProUGUI>();
                 if (filter != null) { _filterWas = filter.text; filter.text = "Search your songs"; }
-                if (tab != null) { _tabWas = tab.text; tab.text = "SAY IT, OR SPELL IT WITH THE STRUM BAR"; }
+                if (tab != null) { _tabWas = tab.text; tab.text = "SPELL IT WITH THE STRUM BAR"; }
+                Say("");
                 DrawPad();
             }
             catch (Exception e) { Plugin.L.LogWarning("On-screen keyboard: " + e.Message); _pad = false; try { _box.enabled = true; } catch { } }
@@ -200,7 +189,7 @@ namespace HeroSkins
         {
             if (_grid == null || _box == null) return;
             var st = _box.searchText;
-            if (_typed.Length == 0) { st.text = Placeholder; st.color = new Color(0.5f, 0.5f, 0.5f, 1); }
+            if (_typed.Length == 0) { st.text = PadPlaceholder; st.color = new Color(0.5f, 0.5f, 0.5f, 1); }
             else { st.text = _typed + "_"; st.color = Color.yellow; }
 
             var sb = new StringBuilder("<mspace=0.74em>");
@@ -210,7 +199,7 @@ namespace HeroSkins
                 if (i % Cols == Cols - 1) sb.Append('\n');
             }
             Cell(sb, " SPACE ", _key == KeySpace); Cell(sb, "DELETE ", _key == KeyDelete); Cell(sb, " DONE  ", _key == KeyDone);
-            sb.Append("</mspace>\n<size=54%>\n<color=#5CD65C>GREEN</color> pick    <color=#FF5A5A>RED</color> delete    <color=#FFD21E>YELLOW</color> space    <color=#FF9A3C>ORANGE</color> next row    <color=#5AA8FF>BLUE</color> listen</size>");
+            sb.Append("</mspace>\n<size=54%>\n<color=#5CD65C>GREEN</color> pick    <color=#FF5A5A>RED</color> delete    <color=#FFD21E>YELLOW</color> space    <color=#FF9A3C>ORANGE</color> next row</size>");
             _grid.text = sb.ToString();
         }
 
@@ -239,6 +228,7 @@ namespace HeroSkins
                 return;
             }
             // Clone Hero's "Start typing..." line, whenever the box is empty
+            if (Plugin.SearchWith.Value == Plugin.SearchVoice)
             try { var st = _box.searchText; if (_gameHint != null && st.text == _gameHint) st.text = Placeholder; } catch { }
         }
 

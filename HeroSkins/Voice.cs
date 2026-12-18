@@ -60,10 +60,10 @@ namespace HeroSkins
                 _box = __instance; _closeAt = -1; _waitingId = -1; _tries = 0;
                 // the box opens empty, showing Clone Hero's own "Start typing..." line
                 try { var st = _box.searchText; if (Math.Abs(st.color.r - 0.5f) < 0.05f && Math.Abs(st.color.g - 0.5f) < 0.05f && st.text != Placeholder) _gameHint = st.text; } catch { }
-                _padPending = Plugin.OnScreenKeyboard.Value && FromController();
+                if (Plugin.SearchWith.Value == Plugin.SearchKeyboard) { _padPending = true; return; }   // the keyboard takes over; no microphone
                 var line = _box.pressEnterText;
                 if (line != null && _boxHint == null) _boxHint = line.text;
-                if (!Plugin.VoiceSearch.Value) { if (line != null && _boxHint != null) line.text = _boxHint; return; }
+                if (Plugin.SearchWith.Value != Plugin.SearchVoice) { if (line != null && _boxHint != null) line.text = _boxHint; return; }
                 if (_failed) { Say("Voice search isn't available (" + _why + ")."); return; }
                 EnsureHelper();
                 _wantListen = true;
@@ -124,10 +124,16 @@ namespace HeroSkins
                 Plugin.L.LogInfo("Voice search: " + line);
                 // a short name is easy to mistake a noise for: it has to be heard clearly
                 bool shortName = p.Length >= 5 && p[3] != "sort" && int.TryParse(p[4], out int si) && si >= 0 && si < _keys.Count && _keys[si].Length < 6;
+                if (p[0] == "N" && p.Length > 2 && int.TryParse(p[2], out int loud) && (loud <= 2 || (p.Length > 3 && p[3] == "NoSignal")))
+                {
+                    // not a word problem: Windows got no sound at all
+                    Say("No sound from the microphone. Is it muted or turned down in Windows?");
+                    return;
+                }
                 if (p[0] == "N" || p.Length < 5 || conf < (shortName ? 0.93f : 0.75f))
                 {
                     if (_tries < 2) { _wantListen = true; Say("Didn't catch that.  Listening again..."); }
-                    else Say(_pad ? "Didn't catch that. Spell it below, or press Blue to listen again." : "Didn't catch that. You can type it instead.");
+                    else Say("Didn't catch that. You can type it instead.");
                     return;
                 }
                 string key = p[4];

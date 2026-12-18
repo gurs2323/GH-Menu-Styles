@@ -1,7 +1,7 @@
 # Hero Skins voice search: listens on the default microphone when asked, and answers with what it heard.
 # Started hidden by the mod. Talks over standard input/output:
 #   in : "listen <id>"  "load"  "quit"
-#   out: "ready|<phrases>"  "R|<id>|<confidence>|<kind>|<key>"  "N|<id>"  "error|<why>"
+#   out: "ready|<phrases>"  "R|<id>|<confidence>|<kind>|<key>"  "N|<id>|<loudest sound 0-100>|<signal problem>"  "error|<why>"
 # -Phrases: a text file, one "kind<TAB>key<TAB>spoken form" per line (the songs, artists, albums and genres).
 # The microphone is only open between "listen" and its answer.
 # -Wav: recognise this sound file instead of the microphone (for tests).
@@ -20,6 +20,9 @@ try {
   $en = [System.Speech.Recognition.SpeechRecognitionEngine]::InstalledRecognizers() | Where-Object { $_.Culture.Name -like 'en*' } | Select-Object -First 1
   if (-not $en) { [Console]::Out.WriteLine('error|no English speech recognition in Windows'); exit 1 }
   $rec = New-Object System.Speech.Recognition.SpeechRecognitionEngine $en
+  # how loud the microphone got, so the game can tell "nothing heard" from "the microphone is silent"
+  Add-Type -ReferencedAssemblies System.Speech -TypeDefinition 'using System.Speech.Recognition; public static class HeroSkinsEar { public static int Max; public static string Problem = ""; public static void Attach(SpeechRecognitionEngine e) { e.AudioLevelUpdated += (s, a) => { if (a.AudioLevel > Max) Max = a.AudioLevel; }; e.AudioSignalProblemOccurred += (s, a) => { Problem = a.AudioSignalProblem.ToString(); }; } public static void Reset() { Max = 0; Problem = ""; } }'
+  [HeroSkinsEar]::Attach($rec)
 } catch { [Console]::Out.WriteLine('error|' + $_.Exception.Message); exit 1 }
 
 $sorts = [ordered]@{ 'song' = 'Song'; 'title' = 'Song'; 'name' = 'Song'; 'artist' = 'Artist'; 'band' = 'Artist'; 'album' = 'Album'; 'genre' = 'Genre'; 'year' = 'Year';
@@ -55,10 +58,11 @@ while ($true) {
   if ($line -like 'listen *') {
     $id = $line.Substring(7)
     try {
+      [HeroSkinsEar]::Reset()
       if ($Wav) { $rec.SetInputToWaveFile($Wav) } else { $rec.SetInputToDefaultAudioDevice() }
       try { $r = $rec.Recognize([TimeSpan]::FromSeconds(8)) } finally { $rec.SetInputToNull() }
       if ($r -and $r.Semantics.Value) { $v = "$($r.Semantics.Value)".Split("`t"); [Console]::Out.WriteLine(('R|{0}|{1:0.00}|{2}|{3}' -f $id, $r.Confidence, $v[0], $v[1])) }
-      else { [Console]::Out.WriteLine("N|$id") }
+      else { [Console]::Out.WriteLine("N|$id|$([HeroSkinsEar]::Max)|$([HeroSkinsEar]::Problem)") }
     } catch { [Console]::Out.WriteLine("N|$id"); [Console]::Out.WriteLine('error|' + $_.Exception.Message) }
   }
 }
