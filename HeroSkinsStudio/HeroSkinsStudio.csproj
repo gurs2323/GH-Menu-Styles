@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>Hero Skins Studio</AssemblyName>
+    <RootNamespace>HeroSkinsStudio</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <DefineConstants>$(DefineConstants);STUDIO</DefineConstants>
+    <ApplicationIcon />
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- Path to the Clone Hero game folder (the one containing "Clone Hero.exe") -->
+    <CHDir Condition="'$(CHDir)' == ''">$(USERPROFILE)\Documents\Clone Hero 6161</CHDir>
+    <!-- keep the builder's folder names out of the files -->
+    <PathMap>$(MSBuildProjectDirectory)\..=/src</PathMap>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <!-- the phone companion's web server (ASP.NET Core is part of the .NET runtime) -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!-- the mod itself, so Setup can install it (build HeroSkins first) -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\HeroSkins\bin\Release\net6.0\HeroSkins.dll" LogicalName="HeroSkins.dll" Condition="Exists('..\HeroSkins\bin\Release\net6.0\HeroSkins.dll')" />
+  </ItemGroup>
+
+  <!-- the audio matcher shared with the batch sync script -->
+  <ItemGroup>
+    <Compile Include="..\SongVideos\AudioSync.cs" Link="AudioSync.cs" />
+    <!-- the mod's style definitions and built-in defaults (Unity-only parts are left out with STUDIO) -->
+    <Compile Include="..\HeroSkins\StyleDef.cs" Link="StyleDef.cs" />
+    <EmbeddedResource Include="..\HeroSkins\logos\*.png" LogicalName="logo.%(Filename).png" />
+    <EmbeddedResource Include="..\HeroSkins\themes\make-themes.ps1;..\HeroSkins\themes\make-ghl-hud.ps1;..\HeroSkins\themes\make-hud-font.ps1" LogicalName="theme.%(Filename).ps1" />
+  </ItemGroup>
+
+  <!-- After building, copy the app next to the game (not into BepInEx/plugins, which BepInEx scans) -->
+  <Target Name="DeployStudio" AfterTargets="Build" Condition="Exists('$(CHDir)')">
+    <ItemGroup>
+      <StudioFiles Include="$(OutDir)**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(StudioFiles)" DestinationFolder="$(CHDir)\Hero Skins Studio\%(RecursiveDir)" SkipUnchangedFiles="true" ContinueOnError="true" />
+  </Target>
+
+</Project>

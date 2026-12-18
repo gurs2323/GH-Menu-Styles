@@ -5,14 +5,14 @@ For people who want to edit style files by hand or know how the mod works. Most 
 ## Switching styles
 
 - **In game:** press **F6** / **F7** to go to the previous / next style. A picker shows the list. Clone Hero must be the active window.
-- **Config:** edit `BepInEx\config\community.clonehero.ghmenustyles.cfg` and set `Style = gh3`, for example. The change applies live within about a second, with no restart.
+- **Config:** edit `BepInEx\config\community.clonehero.heroskins.cfg` and set `Style = gh3`, for example. The change applies live within about a second, with no restart.
 - The same config file has toggles for the background, text colors, fonts and panels, and lets you rebind the hotkeys.
 - `Logo = true` swaps the Clone Hero logo for the style's logo. Set it to `false` to keep the stock logo.
 - `HideSocialLinks = true` (the default) hides the Discord / Twitter / website block in the top-left of the main menu, whatever the style. Set it to `false` to bring it back.
 
 ## Customizing / adding styles
 
-Each style is a folder in `BepInEx\plugins\GHMenuStyles\Styles\<id>\`:
+Each style is a folder in `BepInEx\plugins\HeroSkins\Styles\<id>\`:
 
 - `style.json` holds colors (`#RRGGBB` or `#RRGGBBAA`), the background recipe (gradient, glow, rays, beams, flames, halftone, stars, smoke, grain, vignette), and text settings (uppercase, bold, italic, spacing, outline, shadow, font list). Saving it in-game applies the change live.
 - `background.png` / `.jpg` (optional) replaces the generated background with your own image.

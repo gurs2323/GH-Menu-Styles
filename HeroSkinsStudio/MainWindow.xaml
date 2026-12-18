@@ -1,0 +1,29 @@
+<Window x:Class="HeroSkinsStudio.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Hero Skins Studio" Width="1500" Height="900" WindowState="Maximized" MinWidth="1000" MinHeight="640"
+        Background="{StaticResource Bg}" Foreground="{StaticResource Fg}" WindowStartupLocation="CenterScreen">
+  <DockPanel>
+    <!-- left navigation -->
+    <Border DockPanel.Dock="Left" Width="200" Background="{StaticResource Panel}">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="18,20,18,18">
+          <TextBlock Text="HERO SKINS" FontWeight="Bold" FontSize="15" Foreground="{StaticResource Accent}"/>
+          <TextBlock Text="Studio" FontSize="12" Foreground="{StaticResource Dim}"/>
+        </StackPanel>
+        <TextBlock x:Name="GameState" DockPanel.Dock="Bottom" Margin="18,12" Style="{StaticResource DimText}"/>
+        <StackPanel>
+          <RadioButton x:Name="NavStyles" Style="{StaticResource NavButton}" GroupName="nav" Content="Styles" IsChecked="True" Checked="Nav_Checked"/>
+          <RadioButton x:Name="NavGameplay" Style="{StaticResource NavButton}" GroupName="nav" Content="Highways &amp; HUD" Checked="Nav_Checked"/>
+          <RadioButton x:Name="NavSettings" Style="{StaticResource NavButton}" GroupName="nav" Content="Mod settings" Checked="Nav_Checked"/>
+          <RadioButton x:Name="NavVideos" Style="{StaticResource NavButton}" GroupName="nav" Content="Song videos" Checked="Nav_Checked"/>
+          <RadioButton x:Name="NavGetSongs" Style="{StaticResource NavButton}" GroupName="nav" Content="Get songs" Checked="Nav_Checked"/>
+          <RadioButton x:Name="NavMake" Style="{StaticResource NavButton}" GroupName="nav" Content="Make songs" Checked="Nav_Checked"/>
+          <RadioButton x:Name="NavPhone" Style="{StaticResource NavButton}" GroupName="nav" Content="Phone" Checked="Nav_Checked"/>
+          <RadioButton x:Name="NavSetup" Style="{StaticResource NavButton}" GroupName="nav" Content="Setup" Checked="Nav_Checked"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <ContentControl x:Name="Page"/>
+  </DockPanel>
+</Window>

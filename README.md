@@ -1,4 +1,4 @@
-# GH Menu Styles
+# Hero Skins
 
 Make [Clone Hero](https://clonehero.net) look like the rhythm games it grew out of, and add songs to it in a few clicks, from your PC or your phone.
 
@@ -21,7 +21,7 @@ The highway and HUD change with the style too:
 
 You need Windows 10 or 11 (64-bit) and Clone Hero. The mod is made for Clone Hero **1.1.0.6161**.
 
-1. Download **GH Menu Styles Studio.exe** from the [Releases page](../../releases/latest). Put it anywhere you like.
+1. Download **Hero Skins Studio.exe** from the [Releases page](../../releases/latest). Put it anywhere you like.
 2. Open it. Windows may say it protected your PC, because the app isn't signed. Choose **More info**, then **Run anyway**.
 3. Click **Set everything up**. If Studio can't find Clone Hero, pick its folder first.
 4. Click **Start Clone Hero**. The first start can take a few minutes: a text window shows the progress, and the game may look frozen. Let it finish. The text window won't come back after that.
@@ -32,6 +32,8 @@ You need Windows 10 or 11 (64-bit) and Clone Hero. The mod is made for Clone Her
 Setup downloads about 250 MB: the mod loader (BepInEx), the highway and HUD mod ([GHLarp](https://github.com/arceuss/GHLarp), by arceuss) and the music and video tools (yt-dlp and ffmpeg), each from its own official page. You don't have to install anything else.
 
 **Already have Clone Hero, BepInEx or GHLarp?** Do the same steps. Studio finds what is installed, keeps it as it is, and only adds what is missing. Your GHLarp settings and themes are not changed; Studio adds three themes of its own beside them.
+
+**Used it when it was called GH Menu Styles?** Download Hero Skins Studio and open it while Clone Hero is closed. It moves the mod, your styles, your logos and your settings to the new name by itself. You can then delete the old Studio file.
 
 ## What you can do
 
@@ -130,10 +132,10 @@ You need the .NET 8 SDK or newer, and a Clone Hero folder that has been started 
 
 ```powershell
 # 1. the mod (also copies it into that game folder)
-dotnet build GHMenuStyles -c Release -p:CHDir="D:\path\to\Clone Hero"
+dotnet build HeroSkins -c Release -p:CHDir="D:\path\to\Clone Hero"
 
 # 2. Studio, as one file with the mod inside
-dotnet publish GHStudio -c Release -r win-x64 --self-contained true -p:CHDir=NONE -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish
+dotnet publish HeroSkinsStudio -c Release -r win-x64 --self-contained true -p:CHDir=NONE -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish
 ```
 
 [Mod details](docs/MOD-DETAILS.md) covers the style files and how the mod works.
