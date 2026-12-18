@@ -21,6 +21,16 @@ namespace HeroSkinsStudio
         /// <summary>Re-read the file each time the page is opened, unless there are unsaved edits.</summary>
         public void Shown() { if (_save == null || !_save.IsEnabled) Reload(); }
 
+        /// <summary>A switch that is saved as soon as it is clicked (these are Studio's own, not the mod's file).</summary>
+        static UIElement PlayOption(string title, string about, bool on, System.Action<bool> set)
+        {
+            var c = new CheckBox { IsChecked = on, Content = title, Margin = new Thickness(0, 6, 0, 0) };
+            c.Checked += (s, a) => set(true);
+            c.Unchecked += (s, a) => set(false);
+            var hint = Ui.Dim(about); hint.Margin = new Thickness(24, 2, 0, 8);
+            return new StackPanel { Children = { c, hint } };
+        }
+
         static string Pretty(string key) => Regex.Replace(key, "(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ");
 
         // friendlier section order and titles
@@ -41,6 +51,13 @@ namespace HeroSkinsStudio
             head.Children.Add(right);
             head.Children.Add(Ui.Hz(new TextBlock { Text = "Mod settings", Style = Ui.St("H1"), Margin = new Thickness(0) }, _status));
             _body.Children.Add(head);
+
+            _body.Children.Add(Ui.H2("While you play"));
+            _body.Children.Add(PlayOption("Open Studio when Clone Hero starts", "Studio opens minimized with the game, so the phone page and live style changes are ready.",
+                WhilePlaying.OpenWithGame, WhilePlaying.SetOpenWithGame));
+            _body.Children.Add(PlayOption("Keep the laptop on with the lid closed", "For playing on a TV: while Clone Hero is open and the laptop is plugged in, closing the lid does nothing. " +
+                "Windows' own lid setting is put back when Clone Hero closes. Studio has to be open for this, so turn on the option above too.",
+                WhilePlaying.KeepLidAwake, WhilePlaying.SetKeepLidAwake));
 
             if (!File.Exists(Paths.ModConfig)) { _body.Children.Add(Ui.Dim("The settings file doesn't exist yet. Start Clone Hero once with the mod installed.")); return; }
             _cfg = new CfgFile(Paths.ModConfig);

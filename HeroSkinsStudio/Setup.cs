@@ -54,7 +54,7 @@ namespace HeroSkinsStudio
         {
             get
             {
-                var all = Process.GetProcessesByName("Clone Hero");
+                var all = Process.GetProcessesByName(Paths.GameProcess);
                 try { return all.Length > 0; } finally { foreach (var p in all) p.Dispose(); }
             }
         }

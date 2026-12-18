@@ -128,6 +128,15 @@ Close Clone Hero and delete the `BepInEx` and `dotnet` folders, `winhttp.dll`, `
 - The styles are original look-alikes drawn by the mod. No logos, artwork or fonts from those games are included, which is why the logos are placeholders.
 - Spotify and Apple Music links only supply a song's details. Only download music and videos you have the right to use.
 
+## Playing on a TV
+
+Two switches under **Mod settings**, in **While you play**, help when a laptop is plugged into a TV:
+
+- **Open Studio when Clone Hero starts.** Studio opens minimized with the game, so the phone page is ready.
+- **Keep the laptop on with the lid closed.** While Clone Hero is open and the laptop is plugged in, closing the lid does nothing. When Clone Hero closes, Studio puts Windows' own lid setting back.
+
+The lid switch works while Studio is open, so turn on both. Both are off until you turn them on.
+
 ## For developers
 
 You need the .NET 8 SDK or newer, and a Clone Hero folder that has been started once with BepInEx installed.

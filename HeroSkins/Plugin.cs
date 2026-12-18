@@ -39,6 +39,17 @@ namespace HeroSkins
                 if (System.IO.File.Exists(note)) { ConsoleManager.ConfigConsoleEnabled.Value = false; System.IO.File.Delete(note); }
             }
             catch (System.Exception e) { L.LogWarning($"Couldn't turn the text window off: {e.Message}"); }
+            // Studio leaves this note when "Open Studio when Clone Hero starts" is on: the path to Studio
+            try
+            {
+                var studio = System.IO.Path.Combine(BepInEx.Paths.ConfigPath, "heroskins-studio.txt");
+                var exe = System.IO.File.Exists(studio) ? System.IO.File.ReadAllText(studio).Trim() : "";
+                if (exe.EndsWith(".exe", System.StringComparison.OrdinalIgnoreCase) && System.IO.File.Exists(exe)
+                    && System.Diagnostics.Process.GetProcessesByName(System.IO.Path.GetFileNameWithoutExtension(exe)).Length == 0)
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, "--background")
+                        { UseShellExecute = true, WorkingDirectory = System.IO.Path.GetDirectoryName(exe), WindowStyle = System.Diagnostics.ProcessWindowStyle.Minimized });
+            }
+            catch (System.Exception e) { L.LogWarning($"Couldn't open Studio: {e.Message}"); }
             Style = Config.Bind("General", "Style", "gh3",
                 "Active menu style id (a folder name under BepInEx/plugins/HeroSkins/Styles), or 'off' for stock Clone Hero. " +
                 "Built-in: gh1, gh2, gh3, ghwt, gh5, ghwor, ghlive, rb1, rb2, rb3, rb4. You can also cycle in-game with the hotkeys below.");

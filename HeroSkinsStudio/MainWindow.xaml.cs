@@ -13,6 +13,9 @@ namespace HeroSkinsStudio
         {
             InitializeComponent();
             Setup.MoveFromOldName();
+            // opened by the game (the mod starts Studio with "--background"): stay out of the way
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "--background") >= 0) { WindowState = WindowState.Minimized; ShowActivated = false; }
+            WhilePlaying.WriteNote();
             // after Setup installs something, the other pages load again
             Setup.Changed += () => Dispatcher.BeginInvoke(() =>
             {
@@ -32,12 +35,13 @@ namespace HeroSkinsStudio
             t.Start();
             UpdateGameState();
             PhoneLinkPage.AutoStart();
-            Closed += (s, e) => { if (PhoneServer.Running) PhoneServer.Stop().Wait(3000); };
+            Closed += (s, e) => { WhilePlaying.Tick(closing: true); if (PhoneServer.Running) PhoneServer.Stop().Wait(3000); };
         }
 
         void UpdateGameState()
         {
-            bool running = Process.GetProcessesByName("Clone Hero").Length > 0;
+            bool running = Setup.GameRunning;
+            WhilePlaying.Tick();
             GameState.Text = running
                 ? "Clone Hero is running: styles and settings update in the game as you save."
                 : "Clone Hero is not running. Changes apply the next time it starts.";

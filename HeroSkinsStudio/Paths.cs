@@ -10,6 +10,8 @@ namespace HeroSkinsStudio
     {
         /// <summary>For tests: a stand-in for a new PC (its own Documents and settings), so nothing real is touched.</summary>
         static readonly string TestHome = Environment.GetEnvironmentVariable("HEROSKINS_TEST_HOME");
+        /// <summary>The game's process name (tests use a stand-in, so a real game that is open isn't mistaken for it).</summary>
+        public static string GameProcess => (TestHome != null ? Environment.GetEnvironmentVariable("HEROSKINS_TEST_GAME") : null) ?? "Clone Hero";
         static string Docs => TestHome != null ? Path.Combine(TestHome, "Documents") : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 
         /// <summary>The folder with "Clone Hero.exe": the one the user picked, else found on this PC.</summary>
