@@ -20,9 +20,9 @@ namespace HeroSkins
     /// works as before. The listening is done by Windows' own speech recognition in a small hidden helper
     /// (voice-listen.ps1), which only knows the names in the song library and only opens the microphone when asked.
     /// </summary>
-    internal static class Voice
+    internal static partial class Voice
     {
-        const string Hint = "Listening...  say an artist, song, album or genre, or \"sort by artist\"";
+        const string Hint = "Listening...  you can also say \"sort by artist\"";
 
         static SongSelectSearch _box;            // the open search box, or null
         static string _boxHint;                  // the box's own "Press ENTER to search" line
@@ -45,6 +45,7 @@ namespace HeroSkins
             {
                 h.Patch(AccessTools.Method(typeof(SongSelectSearch), "OnEnable"), postfix: new HarmonyMethod(typeof(Voice), nameof(Opened)));
                 h.Patch(AccessTools.Method(typeof(SongSelectSearch), "OnDisable"), postfix: new HarmonyMethod(typeof(Voice), nameof(Closed)));
+                InitPad(h);
                 Plugin.L.LogInfo("Voice search: hooked");
                 Unduck();   // in case the game was closed mid-listen last time
             }
@@ -55,11 +56,15 @@ namespace HeroSkins
         {
             try
             {
+                if (_pad || _padStage != 0) return;
                 _box = __instance; _closeAt = -1; _waitingId = -1; _tries = 0;
+                // the box opens empty, showing Clone Hero's own "Start typing..." line
+                try { var st = _box.searchText; if (Math.Abs(st.color.r - 0.5f) < 0.05f && Math.Abs(st.color.g - 0.5f) < 0.05f && st.text != Placeholder) _gameHint = st.text; } catch { }
+                _padPending = Plugin.OnScreenKeyboard.Value && FromController();
                 var line = _box.pressEnterText;
                 if (line != null && _boxHint == null) _boxHint = line.text;
                 if (!Plugin.VoiceSearch.Value) { if (line != null && _boxHint != null) line.text = _boxHint; return; }
-                if (_failed) { Say("Voice search isn't available (" + _why + "). Type instead."); return; }
+                if (_failed) { Say("Voice search isn't available (" + _why + ")."); return; }
                 EnsureHelper();
                 _wantListen = true;
                 Say(_ready ? Hint : "Voice search is getting ready...  you can type meanwhile");
@@ -67,7 +72,7 @@ namespace HeroSkins
             catch (Exception e) { Plugin.L.LogWarning("Voice search: " + e.Message); }
         }
 
-        static void Closed() { Unduck(); _box = null; _wantListen = false; _waitingId = -1; _closeAt = -1; }
+        static void Closed() { if (_pad) return; if (_padStage == 1 && _box != null) { _padStage = 2; return; } _padPending = false; _padStage = 0; Unduck(); _box = null; _wantListen = false; _waitingId = -1; _closeAt = -1; }
 
         static void Say(string text) { try { var t = _box != null ? _box.pressEnterText : null; if (t != null) t.text = text; } catch { } }
 
@@ -77,6 +82,7 @@ namespace HeroSkins
             try
             {
                 while (_lines.TryDequeue(out var line)) Handle(line);
+                TickPad();
                 float now = UnityEngine.Time.unscaledTime;
                 if (_box != null && _wantListen && _ready)
                 {
@@ -90,7 +96,8 @@ namespace HeroSkins
                 if (_closeAt > 0 && now >= _closeAt)
                 {
                     _closeAt = -1;
-                    if (_box != null && GameInFront()) { keybd_event(0x0D, 0, 0, UIntPtr.Zero); keybd_event(0x0D, 0, 2, UIntPtr.Zero); }   // Enter closes the box, as it does when typing
+                    if (_pad) ClosePad();
+                    else if (_box != null && GameInFront()) { keybd_event(0x0D, 0, 0, UIntPtr.Zero); keybd_event(0x0D, 0, 2, UIntPtr.Zero); }   // Enter closes the box, as it does when typing
                 }
                 if (now < _nextCheck) return;
                 _nextCheck = now + 1f;
@@ -111,7 +118,7 @@ namespace HeroSkins
             {
                 _waitingId = -1;
                 Unduck();
-                bool typed = false; try { typed = _box.searchText.text != _textAtListen; } catch { }
+                bool typed = false; try { typed = !_pad && _box.searchText.text != _textAtListen; } catch { }
                 if (typed) { Say(_boxHint ?? ""); return; }   // they started typing: leave them to it
                 float conf = p.Length > 2 && float.TryParse(p[2], NumberStyles.Float, CultureInfo.InvariantCulture, out var c) ? c : 0;
                 Plugin.L.LogInfo("Voice search: " + line);
@@ -120,7 +127,7 @@ namespace HeroSkins
                 if (p[0] == "N" || p.Length < 5 || conf < (shortName ? 0.93f : 0.75f))
                 {
                     if (_tries < 2) { _wantListen = true; Say("Didn't catch that.  Listening again..."); }
-                    else Say("Didn't catch that. You can type it instead.");
+                    else Say(_pad ? "Didn't catch that. Spell it below, or press Blue to listen again." : "Didn't catch that. You can type it instead.");
                     return;
                 }
                 string key = p[4];
@@ -169,6 +176,7 @@ namespace HeroSkins
             SongSelectSearch.field_Private_Static_EnumNPrivateSealedvaSoArAlChPlGe8vSoUnique_0 = by;
             _box.searchText.text = text;
             _box.Method_Private_Void_1();
+            if (_pad) DrawPad();
         }
 
         /// <summary>Selects some other song, so that the jump that follows always moves the selection (and so draws the list).</summary>
