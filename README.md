@@ -106,7 +106,7 @@ Only people with the QR code can add songs. Click **New QR code** to stop the ol
 
 GHLarp reads its theme when the game starts. After you switch style with F6 or F7, press **F9** to restart Clone Hero so the highway and HUD change too.
 
-**Highways & HUD** in Studio chooses which look goes with each menu style. For the Guitar Hero Live look, also pick the **GH Live See-Through** or **GH Live Fretboard** highway in the game, in your player menu under **Highway**.
+**Highways & HUD** in Studio chooses which look goes with each menu style. A moving **gameplay preview** at the top of that page shows the highway, frets, notes and HUD for any style before you start the game; pick a style and a highway image, and tick Star power to see that too. For the Guitar Hero Live look, also pick the **GH Live See-Through** or **GH Live Fretboard** highway in the game, in your player menu under **Highway**.
 
 ## If something doesn't work
 

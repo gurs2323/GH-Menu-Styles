@@ -22,9 +22,42 @@ namespace HeroSkinsStudio
         {
             Content = new ScrollViewer { Content = _body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
             Build();
+            // for checking the preview: saves a picture of it for every style, then closes
+            var shots = Environment.GetEnvironmentVariable("HEROSKINS_PREVIEW_SHOTS");
+            if (!string.IsNullOrEmpty(shots))
+                Loaded += async (s, e) =>
+                {
+                    Directory.CreateDirectory(shots);
+                    for (int i = 0; i < _docs.Count; i++)
+                    {
+                        _pvStyle.SelectedIndex = i;
+                        _pvStar.IsChecked = i % 4 == 3; RefreshPreview();
+                        await System.Threading.Tasks.Task.Delay(700);
+                        var bmp = new System.Windows.Media.Imaging.RenderTargetBitmap(1600, 900, 192, 192, PixelFormats.Pbgra32);
+                        bmp.Render(_preview);
+                        var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                        enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
+                        using var f = File.Create(Path.Combine(shots, _docs[i].Id + ".png"));
+                        enc.Save(f);
+                    }
+                    _pvHighway.SelectedIndex = 0; _pvStar.IsChecked = true; RefreshPreview();
+                    await System.Threading.Tasks.Task.Delay(700);
+                    var page = new System.Windows.Media.Imaging.RenderTargetBitmap((int)_body.ActualWidth + 60, (int)Math.Min(_body.ActualHeight, 1400) + 60, 96, 96, PixelFormats.Pbgra32);
+                    page.Render(_body);
+                    var pe = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                    pe.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(page));
+                    using (var pf = File.Create(Path.Combine(shots, "page.png"))) pe.Save(pf);
+                    Application.Current.Shutdown();
+                };
         }
 
         public void Shown() { }
+
+        GameplayPreview _preview;
+        ComboBox _pvStyle, _pvHighway;
+        CheckBox _pvStar;
+        TextBlock _pvNote;
+        List<string> _pvHighways;
 
         void Dirty() { _save.IsEnabled = true; _status.Text = "Unsaved changes"; }
 
@@ -40,6 +73,8 @@ namespace HeroSkinsStudio
             head.Children.Add(Ui.Hz(new TextBlock { Text = "Highways & HUD", Style = Ui.St("H1"), Margin = new Thickness(0) }, _status));
             _body.Children.Add(head);
             _body.Children.Add(Ui.Dim("Each style switches GHLarp to a gameplay theme: its highway, notes, frets and HUD art. GHLarp only reads this when Clone Hero starts, so restart the game after changing the style in use."));
+
+            BuildPreview();
 
             var themes = Directory.Exists(Paths.GhlarpThemes)
                 ? Directory.GetDirectories(Paths.GhlarpThemes).Select(Path.GetFileName).Where(n => !n.Equals("fallback", StringComparison.OrdinalIgnoreCase)).OrderBy(n => n).ToList()
@@ -76,6 +111,7 @@ namespace HeroSkinsStudio
                     var pick = cb.SelectedIndex == 0 ? "" : ((string)cb.SelectedItem).Replace(" (not installed)", "");
                     Defaults.SetTheme(doc, pick);
                     doc.Dirty = true; Dirty();
+                    if (_pvStyle.SelectedIndex != _docs.IndexOf(doc)) _pvStyle.SelectedIndex = _docs.IndexOf(doc); else RefreshPreview();
                 };
                 Put(grid, cb, r, 1);
 
@@ -91,6 +127,7 @@ namespace HeroSkinsStudio
                         var h = Defaults.OwnHud(doc);
                         if (pc.SelectedIndex == 2) h.Remove(key); else h[key] = pc.SelectedIndex == 0;
                         doc.Dirty = true; Dirty();
+                        if (_pvStyle.SelectedIndex != _docs.IndexOf(doc)) _pvStyle.SelectedIndex = _docs.IndexOf(doc); else RefreshPreview();
                     };
                     Put(grid, pc, r, 2 + p);
                 }
@@ -108,6 +145,64 @@ namespace HeroSkinsStudio
             _body.Children.Add(Ui.Dim("The mod draws its own HUD for Guitar Hero Live, the GH3-era styles (needle, meter lights) and Rock Band (score, crowd meter, overdrive). Those options are on the Mod settings page."));
 
             BuildHighwayImages();
+        }
+
+        // ---- a moving picture of gameplay for one style ------------------------------------------------------------
+
+        void BuildPreview()
+        {
+            int keepStyle = _pvStyle?.SelectedIndex ?? -1, keepHighway = _pvHighway?.SelectedIndex ?? -1;
+            bool keepStar = _pvStar?.IsChecked == true;
+            _body.Children.Add(Ui.H2("Gameplay preview"));
+
+            var dir = Path.Combine(Paths.Data, "Custom", "Highways");
+            _pvHighways = new List<string> { "" };
+            if (Directory.Exists(dir))
+                _pvHighways.AddRange(Directory.GetFiles(dir).Where(f => f.EndsWith(".png", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)));
+
+            _pvStyle = new ComboBox { ItemsSource = _docs.Select(d => d.Name).ToList(), Width = 220, Margin = new Thickness(8, 0, 22, 0) };
+            _pvHighway = new ComboBox { ItemsSource = _pvHighways.Select(f => f == "" ? "Plain dark" : Path.GetFileNameWithoutExtension(f)).ToList(), Width = 220, Margin = new Thickness(8, 0, 22, 0) };
+            _pvStar = new CheckBox { Content = "Star power", IsChecked = keepStar, VerticalAlignment = VerticalAlignment.Center };
+            _preview = new GameplayPreview();
+
+            // start on the style in use and the highway the first player has picked in the game
+            if (keepStyle < 0)
+            {
+                string inUse = null;
+                try { inUse = File.ReadLines(Paths.ModConfig).Select(l => l.Split('=')).Where(a => a.Length == 2 && a[0].Trim() == "Style").Select(a => a[1].Trim()).FirstOrDefault(); } catch { }
+                keepStyle = Math.Max(0, _docs.FindIndex(d => d.Id.Equals(inUse, StringComparison.OrdinalIgnoreCase)));
+            }
+            if (keepHighway < 0)
+            {
+                string picked = null;
+                try { picked = File.ReadLines(Path.Combine(Paths.Data, "profiles.ini")).Select(l => l.Split('=')).Where(a => a.Length == 2 && a[0].Trim() == "highway_name").Select(a => a[1].Trim()).FirstOrDefault(); } catch { }
+                keepHighway = Math.Max(0, _pvHighways.FindIndex(f => Path.GetFileNameWithoutExtension(f).Equals(picked, StringComparison.OrdinalIgnoreCase)));
+            }
+            _pvStyle.SelectedIndex = Math.Min(keepStyle, _docs.Count - 1);
+            _pvHighway.SelectedIndex = Math.Min(keepHighway, _pvHighways.Count - 1);
+            _pvStyle.SelectionChanged += (s, e) => RefreshPreview();
+            _pvHighway.SelectionChanged += (s, e) => RefreshPreview();
+            _pvStar.Click += (s, e) => RefreshPreview();
+
+            TextBlock Label(string t) => new() { Text = t, VerticalAlignment = VerticalAlignment.Center, Foreground = Ui.Res("Dim") };
+            var bar = Ui.Hz(Label("Style"), _pvStyle, Label("Highway image"), _pvHighway, _pvStar);
+            bar.Margin = new Thickness(0, 8, 0, 10);
+            _body.Children.Add(bar);
+            _body.Children.Add(new Border { Width = 800, HorizontalAlignment = HorizontalAlignment.Left, CornerRadius = new CornerRadius(4), Background = Brushes.Black, Child = _preview });
+            _pvNote = Ui.Dim("");
+            _pvNote.Margin = new Thickness(0, 8, 0, 0); _pvNote.TextWrapping = TextWrapping.Wrap; _pvNote.MaxWidth = 800; _pvNote.HorizontalAlignment = HorizontalAlignment.Left;
+            _body.Children.Add(_pvNote);
+            _body.Children.Add(Ui.H2("Theme and HUD for each style"));
+            RefreshPreview();
+        }
+
+        void RefreshPreview()
+        {
+            if (_preview == null || _docs.Count == 0 || _pvStyle.SelectedIndex < 0) return;
+            var doc = _docs[_pvStyle.SelectedIndex];
+            _preview.Show(doc, _pvHighways[Math.Max(0, _pvHighway.SelectedIndex)], _pvStar.IsChecked == true);
+            _pvNote.Text = (_preview.ThemeFound ? $"Showing the \"{_preview.ThemeName}\" gameplay theme" : "No gameplay theme to show")
+                + ", with the choices in the table below even before you save. It is a sketch drawn from the theme's own images: the stage colours stand in for the song's video, and the game's camera, effects and exact HUD positions differ a little.";
         }
 
         static void Put(Grid g, UIElement e, int row, int col) { Grid.SetRow(e, row); Grid.SetColumn(e, col); g.Children.Add(e); }
